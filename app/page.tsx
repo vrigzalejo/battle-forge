@@ -88,12 +88,6 @@ async function Results({ params }: { params: Search }) {
           )}
         </nav>
       ) : null}
-
-      <p className="source">
-        Pulled from Open Library. A title is here when that work has a Pocket Books edition. The summary, opening
-        line, and characters come from that record. The year is the work’s first publication, and subject shelves
-        follow Open Library’s tags.
-      </p>
     </section>
   );
 }

@@ -1,5 +1,3 @@
-import { ShelfLink } from "./ShelfLink";
-
 export function Header() {
   return (
     <header className="site-header">
@@ -10,7 +8,6 @@ export function Header() {
           <span className="mark-name">Open Library Scripts</span>
         </span>
       </a>
-      <ShelfLink />
     </header>
   );
 }

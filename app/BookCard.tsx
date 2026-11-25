@@ -3,7 +3,6 @@
 import { authorLine, type Book } from "@/lib/books";
 import { Cover } from "./Cover";
 import { DramaKit } from "./DramaKit";
-import { KeepButton } from "./KeepButton";
 import { useWorkNote } from "./SummaryProvider";
 
 export function BookCard({ book, mood = "drama" }: { book: Book; mood?: string }) {
@@ -35,6 +34,7 @@ export function BookCard({ book, mood = "drama" }: { book: Book; mood?: string }
         ) : null}
         <DramaKit
           title={book.title}
+          author={authorLine(book)}
           year={book.year}
           mood={mood}
           summary={summary}
@@ -43,7 +43,6 @@ export function BookCard({ book, mood = "drama" }: { book: Book; mood?: string }
           places={note?.places ?? []}
           waiting={waiting}
         />
-        <KeepButton book={book} />
       </div>
     </article>
   );
