@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { buildForgePost, type ForgePostInput } from "@/lib/forge-post";
+import { CopyIcon, ExternalLinkIcon } from "./icons";
 
 type Platform = "youtube" | "shorts" | "instagram" | "tiktok" | "facebook";
 
@@ -49,6 +50,7 @@ export function ForgePublish({
   const pack = useMemo(() => buildForgePost(battle), [battle]);
 
   const active = PLATFORMS.find((item) => item.id === platform) ?? PLATFORMS[0];
+  const displayTitle = platform === "shorts" ? pack.shortsTitle : pack.title;
   const text =
     platform === "youtube"
       ? pack.youtube
@@ -121,17 +123,19 @@ export function ForgePublish({
         <div className="publish-field">
           <div className="publish-field-head">
             <span>Title</span>
-            <button type="button" className="btn secondary publish-copy" onClick={() => void copyText(pack.title, "Title")}>
+            <button type="button" className="btn secondary btn-icon publish-copy" onClick={() => void copyText(displayTitle, "Title")}>
+              <CopyIcon />
               Copy title
             </button>
           </div>
-          <p className="publish-text">{pack.title}</p>
+          <p className="publish-text">{displayTitle}</p>
         </div>
 
         <div className="publish-field">
           <div className="publish-field-head">
             <span>{platform === "youtube" || platform === "shorts" ? "Description / caption pack" : "Caption"}</span>
-            <button type="button" className="btn secondary publish-copy" onClick={() => void copyText(text, "Post pack")}>
+            <button type="button" className="btn secondary btn-icon publish-copy" onClick={() => void copyText(text, "Post pack")}>
+              <CopyIcon />
               Copy all
             </button>
           </div>
@@ -143,9 +147,10 @@ export function ForgePublish({
             <span>Hashtags</span>
             <button
               type="button"
-              className="btn secondary publish-copy"
+              className="btn secondary btn-icon publish-copy"
               onClick={() => void copyText(pack.hashtags, "Hashtags")}
             >
+              <CopyIcon />
               Copy hashtags
             </button>
           </div>
@@ -154,10 +159,12 @@ export function ForgePublish({
       </div>
 
       <div className="guide-actions">
-        <a className="btn primary" href={active.href} target="_blank" rel="noreferrer">
-          Open {active.label} ↗
+        <a className="btn primary btn-icon" href={active.href} target="_blank" rel="noreferrer">
+          <ExternalLinkIcon />
+          Open {active.label}
         </a>
-        <button type="button" className="btn secondary" onClick={() => void copyText(text, active.label)}>
+        <button type="button" className="btn secondary btn-icon" onClick={() => void copyText(text, active.label)}>
+          <CopyIcon />
           Copy for {active.label}
         </button>
       </div>

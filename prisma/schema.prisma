@@ -15,6 +15,7 @@ model User {
   createdAt    DateTime         @default(now()) @map("created_at")
   stories      SavedStory[]
   characters   SavedCharacter[]
+  matchups     SavedMatchup[]
 
   @@map("users")
 }
@@ -44,4 +45,25 @@ model SavedCharacter {
 
   @@index([userId, savedAt])
   @@map("saved_characters")
+}
+
+model SavedMatchup {
+  id       String   @id @default(cuid())
+  name1    String
+  look1    String
+  power1   String
+  name2    String
+  look2    String
+  power2   String
+  arena    String
+  style    String
+  duration String
+  tone     String
+  ending   String
+  savedAt  DateTime @default(now()) @map("saved_at")
+  userId   String   @map("user_id")
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, savedAt])
+  @@map("saved_matchups")
 }

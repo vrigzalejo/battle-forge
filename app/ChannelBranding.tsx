@@ -1,5 +1,7 @@
 "use client";
 
+import { CopyIcon, ExternalLinkIcon } from "./icons";
+
 const CHANNEL = {
   name: "Battle Forge",
   handle: "@battleforgeoc",
@@ -32,10 +34,12 @@ export function ChannelBranding({ onCopied }: { onCopied: (message: string) => v
       </p>
 
       <div className="guide-actions">
-        <a className="btn primary" href="https://studio.youtube.com" target="_blank" rel="noreferrer">
-          Open YouTube Studio ↗
+        <a className="btn primary btn-icon" href="https://studio.youtube.com" target="_blank" rel="noreferrer">
+          <ExternalLinkIcon />
+          Open YouTube Studio
         </a>
-        <button type="button" className="btn secondary" onClick={() => void copyText(CHANNEL.name, "Channel name")}>
+        <button type="button" className="btn secondary btn-icon" onClick={() => void copyText(CHANNEL.name, "Channel name")}>
+          <CopyIcon />
           Copy channel name
         </button>
       </div>
@@ -46,9 +50,10 @@ export function ChannelBranding({ onCopied }: { onCopied: (message: string) => v
             <span>Channel name</span>
             <button
               type="button"
-              className="btn secondary publish-copy"
+              className="btn secondary btn-icon publish-copy"
               onClick={() => void copyText(CHANNEL.name, "Channel name")}
             >
+              <CopyIcon />
               Copy
             </button>
           </div>
@@ -60,9 +65,10 @@ export function ChannelBranding({ onCopied }: { onCopied: (message: string) => v
             <span>Handle</span>
             <button
               type="button"
-              className="btn secondary publish-copy"
+              className="btn secondary btn-icon publish-copy"
               onClick={() => void copyText(CHANNEL.handle, "Handle")}
             >
+              <CopyIcon />
               Copy
             </button>
           </div>
@@ -74,9 +80,10 @@ export function ChannelBranding({ onCopied }: { onCopied: (message: string) => v
             <span>About / description</span>
             <button
               type="button"
-              className="btn secondary publish-copy"
+              className="btn secondary btn-icon publish-copy"
               onClick={() => void copyText(CHANNEL.about, "About")}
             >
+              <CopyIcon />
               Copy
             </button>
           </div>

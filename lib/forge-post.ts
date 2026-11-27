@@ -1,6 +1,8 @@
 export type ForgePostInput = {
   name1: string;
   name2: string;
+  look1: string;
+  look2: string;
   power1: string;
   power2: string;
   arena: string;
@@ -15,7 +17,7 @@ function cleanName(value: string, fallback: string) {
 }
 
 function shortLine(value: string, max: number) {
-  const cleaned = value.trim().replace(/\.$/, "");
+  const cleaned = value.trim().replace(/\s+/g, " ").replace(/\.$/, "");
   if (!cleaned) return "";
   return cleaned.length > max ? `${cleaned.slice(0, max - 1).trim()}…` : cleaned;
 }
@@ -30,8 +32,18 @@ function tagify(value: string) {
   return `#${words.map((word) => word[0].toUpperCase() + word.slice(1).toLowerCase()).join("")}`;
 }
 
+function withShortsTags(baseTitle: string) {
+  const tags = "#animefight #shorts";
+  const combined = `${baseTitle} ${tags}`;
+  if (combined.length <= 100) return combined;
+  const room = 100 - tags.length - 1;
+  if (room < 12) return tags;
+  return `${baseTitle.slice(0, room).trim()} ${tags}`;
+}
+
 export type ForgePostPack = {
   title: string;
+  shortsTitle: string;
   description: string;
   hashtags: string;
   caption: string;
@@ -42,9 +54,13 @@ export type ForgePostPack = {
 export function buildForgePost(input: ForgePostInput): ForgePostPack {
   const a = cleanName(input.name1, "Fighter One");
   const b = cleanName(input.name2, "Fighter Two");
-  const aPower = shortLine(input.power1, 56) || "a signature ability";
-  const bPower = shortLine(input.power2, 56) || "a signature ability";
-  const place = shortLine(input.arena, 64) || "an original battlefield";
+  const aLook = shortLine(input.look1, 140) || "an original fighter with a bold silhouette";
+  const bLook = shortLine(input.look2, 140) || "an original fighter with a bold silhouette";
+  const aPower = shortLine(input.power1, 90) || "a signature ability";
+  const bPower = shortLine(input.power2, 90) || "a signature ability";
+  const place = shortLine(input.arena, 110) || "an original battlefield";
+  const tone = input.tone.trim() || "intense";
+  const style = input.style.trim() || "cinematic animation";
 
   const titleOptions = [
     `${a} vs ${b}`,
@@ -67,12 +83,15 @@ export function buildForgePost(input: ForgePostInput): ForgePostPack {
     title = `${a} vs ${b}`;
   }
 
+  const shortsTitle = withShortsTags(title.length > 70 ? `${a} vs ${b}` : title);
+
   const hashtags = [
     "#BattleForge",
     "#OriginalCharacters",
     "#OCFight",
     "#WhoWouldWin",
-    "#AnimeFight",
+    "#animefight",
+    "#shorts",
     "#ShortFilm",
     tagify(a),
     tagify(b),
@@ -82,54 +101,48 @@ export function buildForgePost(input: ForgePostInput): ForgePostPack {
     .join(" ");
 
   const description = [
-    `${a} vs ${b}.`,
-    "",
-    "An original-character clash built for one clean, unforgettable exchange.",
-    "",
     `${a}`,
-    aPower,
+    aLook,
+    `Ability: ${aPower}.`,
     "",
     `${b}`,
-    bPower,
+    bLook,
+    `Ability: ${bPower}.`,
     "",
-    `Arena`,
-    place,
+    `Arena: ${place}`,
+    `${tone} · ${style}`,
     "",
-    `Tone: ${input.tone.trim() || "intense"}.`,
-    `Style: ${input.style.trim() || "cinematic animation"}.`,
-    "",
-    "Stay for the final pose.",
-    "Who walks away? Tell us below.",
-    "",
-    "Original characters only.",
-    "Made with Battle Forge.",
+    "Original characters only. Made with Battle Forge.",
     "",
     hashtags,
   ].join("\n");
 
   const caption = [
-    `${a} vs ${b}`,
+    `${a}: ${aLook}`,
+    `Ability — ${aPower}`,
     "",
-    `${a} — ${aPower}`,
-    `${b} — ${bPower}`,
+    `${b}: ${bLook}`,
+    `Ability — ${bPower}`,
     "",
-    place,
-    "",
-    "Who wins?",
+    `Arena — ${place}`,
     "",
     hashtags,
   ].join("\n");
 
   const youtube = `${title}\n\n${description}`;
   const shorts = [
-    title,
+    shortsTitle,
     "",
-    `${a} vs ${b}`,
-    "Original characters. One clash.",
-    "Who wins?",
+    `${a}: ${aLook}`,
+    `Ability: ${aPower}.`,
+    "",
+    `${b}: ${bLook}`,
+    `Ability: ${bPower}.`,
+    "",
+    `Arena: ${place}`,
     "",
     hashtags,
   ].join("\n");
 
-  return { title, description, hashtags, caption, youtube, shorts };
+  return { title, shortsTitle, description, hashtags, caption, youtube, shorts };
 }

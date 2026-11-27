@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CopyIcon, ExternalLinkIcon } from "./icons";
 
 type Path = "kling" | "flow";
 
@@ -46,16 +47,19 @@ export function ForgeTutorial({
       </div>
 
       <div className="guide-actions">
-        <button type="button" className="btn primary" onClick={onCopyPrompt} disabled={!hasPrompt}>
+        <button type="button" className="btn primary btn-icon" onClick={onCopyPrompt} disabled={!hasPrompt}>
+          <CopyIcon />
           Copy battle prompt
         </button>
         {path === "kling" ? (
-          <a className="btn secondary" href="https://kling.ai" target="_blank" rel="noreferrer">
-            Open Kling ↗
+          <a className="btn secondary btn-icon" href="https://kling.ai" target="_blank" rel="noreferrer">
+            <ExternalLinkIcon />
+            Open Kling
           </a>
         ) : (
-          <a className="btn secondary" href="https://flow.google.com/" target="_blank" rel="noreferrer">
-            Open Google Flow ↗
+          <a className="btn secondary btn-icon" href="https://flow.google.com/" target="_blank" rel="noreferrer">
+            <ExternalLinkIcon />
+            Open Google Flow
           </a>
         )}
       </div>
@@ -94,7 +98,7 @@ export function ForgeTutorial({
           <li>
             <h3>If the long clip fails</h3>
             <p>
-              Split the fight into three shorter generations: opening stare-down, mid exchange, ending. Cut them together
+              Split the fight into three shorter generations: opening stare-down, mid exchange, and the charged finisher. Cut them together
               later.
             </p>
           </li>
@@ -136,7 +140,7 @@ export function ForgeTutorial({
             <h3>Paste a shorter slice of the prompt</h3>
             <p>
               Flow works best in short shots. Copy the Battle Forge prompt, then generate three clips: the opening pause,
-              the middle exchange, and the ending. Add the portraits as ingredients each time.
+              the middle exchange, and the finisher. Add the portraits as ingredients each time.
             </p>
           </li>
           <li>
