@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String           @id @default(cuid())
+  email        String           @unique
+  name         String?
+  passwordHash String           @map("password_hash")
+  createdAt    DateTime         @default(now()) @map("created_at")
+  stories      SavedStory[]
+  characters   SavedCharacter[]
+
+  @@map("users")
+}
+
+model SavedStory {
+  id      String   @id @default(cuid())
+  seed    Int
+  title   String
+  mood    String
+  logline String
+  savedAt DateTime @default(now()) @map("saved_at")
+  userId  String   @map("user_id")
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, seed])
+  @@map("saved_stories")
+}
+
+model SavedCharacter {
+  id      String   @id @default(cuid())
+  name    String
+  look    String
+  power   String
+  savedAt DateTime @default(now()) @map("saved_at")
+  userId  String   @map("user_id")
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, savedAt])
+  @@map("saved_characters")
+}

@@ -1,15 +1,15 @@
-# Open Library Scripts
+# Battle Forge
 
-Collections of Pocket Books paperbacks, pulled from [Open Library](https://openlibrary.org).
+Original character battle generator. Design two fighters, pick the arena and mood, then generate a ready-to-use video prompt for AI filmmaking tools.
 
-Each shelf is a set of works that have an edition from the Pocket Books imprint: the whole imprint, plus mystery, romance, science fiction, horror, fantasy, and westerns. Keep any title onto a shelf that stays in this browser.
-
-Each book shows the opening line, a short summary, and the characters Open Library has on file. Open the OpenArt package for a locked cast, four clips that stay in one place, an end frame for each clip, a main thumbnail, and one thumbnail prompt per clip. Copy it straight into OpenArt. The year is the work’s first publication, not the year of the pocket printing. Subject shelves follow Open Library’s tags.
+Create an account to save characters to your roster and load them into future battles.
 
 ## Run
 
 ```bash
 npm install
+npm run db:up
+npm run db:migrate
 npm run dev
 ```
 

@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import { buildDramaKit } from "@/lib/drama";
+import { filmSteps } from "@/lib/film-steps";
+import { toolPrompts } from "@/lib/tool-prompts";
+import { Tutorial } from "./Tutorial";
 
 function hashTitle(title: string): number {
   let value = 0;
@@ -42,15 +45,22 @@ function watchPromise(mood: string): string {
   return "One look changes the room.";
 }
 
-function youtubeTitle(title: string, characters: string[]): string {
+function youtubeTitle(title: string, characters: string[], original = false): string {
   const lead = characters[0] ? firstName(characters[0]) : "";
   const other = characters[1] ? firstName(characters[1]) : "";
-  const options = [
-    `${title}: the first page, in four clips`,
-    lead ? `${lead}'s first choice in ${title}` : `${title} in four quiet clips`,
-    `${title} — stay for the last look`,
-    lead && other && lead !== other ? `${lead} meets ${other} | ${title}` : `${title} | four clips, one cast`,
-  ];
+  const options = original
+    ? [
+        title,
+        `${title} — four quiet clips`,
+        lead ? `${lead}'s choice` : `${title} | a short film`,
+        lead && other && lead !== other ? `${lead} and ${other}` : `${title} | one cast`,
+      ]
+    : [
+        `${title}: the first page, in four clips`,
+        lead ? `${lead}'s first choice in ${title}` : `${title} in four quiet clips`,
+        `${title} — stay for the last look`,
+        lead && other && lead !== other ? `${lead} meets ${other} | ${title}` : `${title} | four clips, one cast`,
+      ];
   const pick = options[hashTitle(title) % options.length];
   return pick.length <= 100 ? pick : within(title, 100);
 }
@@ -114,8 +124,7 @@ function youtubeDetails(input: {
     credit,
     "",
     [
-      "#HighlightsFromBooks",
-      "#BookHighlights",
+      "#Kindling",
       "#ShortFilm",
       moodTag(input.mood),
       input.author && input.author !== "Unknown author" ? hashTag(input.author.split(/,| and /)[0]) : "",
@@ -139,6 +148,7 @@ export function DramaKit({
   characters,
   places,
   waiting,
+  original = false,
 }: {
   title: string;
   author: string;
@@ -149,16 +159,26 @@ export function DramaKit({
   characters: string[];
   places: string[];
   waiting: boolean;
+  original?: boolean;
 }) {
-  const kit = buildDramaKit({ title, year, mood, summary, highlight, characters, places });
-  const postTitle = youtubeTitle(title, characters);
-  const postDetails = youtubeDetails({ title, author, year, mood, summary, highlight, characters });
-  const [copied, setCopied] = useState<"openart" | "youtube" | null>(null);
+  const kit = buildDramaKit({ title, year, mood, summary: original ? null : summary, highlight: original ? null : highlight, characters, places, original });
+  const postTitle = youtubeTitle(title, characters, original);
+  const postDetails = youtubeDetails({
+    title,
+    author: original ? "" : author,
+    year: original ? null : year,
+    mood,
+    summary: original ? null : summary,
+    highlight: original ? null : highlight,
+    characters,
+  });
+  const prompts = toolPrompts(kit, postTitle, postDetails);
+  const [copied, setCopied] = useState<string | null>(null);
 
-  async function copyText(kind: "openart" | "youtube", text: string) {
+  async function copyText(id: string, text: string) {
     try {
       await navigator.clipboard.writeText(text);
-      setCopied(kind);
+      setCopied(id);
       window.setTimeout(() => setCopied(null), 1600);
     } catch {
       setCopied(null);
@@ -166,8 +186,10 @@ export function DramaKit({
   }
 
   return (
+    <>
+    {original ? null : (
     <details className="drama">
-      <summary>OpenArt package</summary>
+      <summary>Story package</summary>
       <h3>Project</h3>
       <p>{kit.project}</p>
       <h3>Video format</h3>
@@ -250,16 +272,21 @@ export function DramaKit({
       )}
       <h3>Edit and audio</h3>
       <p>{kit.edit}</p>
-      <button type="button" className="copy-kit" onClick={() => copyText("openart", kit.pack)}>
-        {copied === "openart" ? "Copied" : "Copy for OpenArt"}
-      </button>
       <h3>YouTube title</h3>
       <p>{postTitle}</p>
       <h3>YouTube details</h3>
       <p className="youtube-details">{postDetails}</p>
-      <button type="button" className="copy-kit" onClick={() => copyText("youtube", `${postTitle}\n\n${postDetails}`)}>
-        {copied === "youtube" ? "Copied" : "Copy for YouTube"}
-      </button>
     </details>
+    )}
+    {original ? (
+      <section className="tutorial">
+        <h2>Make and post the film</h2>
+        <Tutorial title={title} prompts={prompts} copied={copied} onCopy={copyText} />
+        <button type="button" className="copy-kit" onClick={() => copyText("tutorial", filmSteps(title))}>
+          {copied === "tutorial" ? "Copied" : "Copy tutorial"}
+        </button>
+      </section>
+    ) : null}
+    </>
   );
 }

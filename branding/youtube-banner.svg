@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2560" height="1440" viewBox="0 0 2560 1440">
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#080b19"/><stop offset=".5" stop-color="#21113b"/><stop offset="1" stop-color="#090d1d"/></linearGradient>
+ <radialGradient id="flare"><stop stop-color="#ffad50" stop-opacity=".75"/><stop offset="1" stop-color="#ff4b76" stop-opacity="0"/></radialGradient>
+ <linearGradient id="gold" x2=".8" y2="1"><stop stop-color="#fff1ad"/><stop offset=".3" stop-color="#ffbd55"/><stop offset="1" stop-color="#e94a33"/></linearGradient>
+ <linearGradient id="ice" x2=".9" y2="1"><stop stop-color="#d6ffff"/><stop offset=".4" stop-color="#68eee8"/><stop offset="1" stop-color="#5471ff"/></linearGradient>
+ <linearGradient id="armorGold" x1=".12" y1="0" x2=".9" y2="1"><stop stop-color="#51506b"/><stop offset=".24" stop-color="#202b4a"/><stop offset=".52" stop-color="#11192f"/><stop offset=".78" stop-color="#344262"/><stop offset="1" stop-color="#12172b"/></linearGradient>
+ <linearGradient id="armorBlue" x1=".1" y1=".1" x2=".85" y2=".9"><stop stop-color="#717e9a"/><stop offset=".18" stop-color="#303650"/><stop offset=".42" stop-color="#15182d"/><stop offset=".75" stop-color="#29324b"/><stop offset="1" stop-color="#111528"/></linearGradient>
+ <linearGradient id="metal" x1="0" y1="0" x2=".15" y2="1"><stop stop-color="#ffffff"/><stop offset=".18" stop-color="#ffe7ac"/><stop offset=".42" stop-color="#c7a269"/><stop offset=".55" stop-color="#fff4cd"/><stop offset=".74" stop-color="#71533c"/><stop offset="1" stop-color="#fff0b8"/></linearGradient>
+ <linearGradient id="word" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#b6c1ef"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="26"/></filter>
+ <filter id="depth" x="-35%" y="-35%" width="175%" height="190%"><feGaussianBlur in="SourceAlpha" stdDeviation="18" result="blur"/><feOffset dy="24" dx="4" result="off"/><feColorMatrix in="off" type="matrix" values="0 0 0 0 .01 0 0 0 0 .01 0 0 0 0 .04 0 0 0 .85 0" result="shadow"/><feComposite in="shadow" in2="SourceAlpha" operator="out" result="shadowOnly"/><feMerge><feMergeNode in="shadowOnly"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="titleGlow"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <pattern id="grid" width="72" height="72" patternUnits="userSpaceOnUse"><path d="M72 0H0V72" fill="none" stroke="#b4baff" stroke-opacity=".08" stroke-width="2"/></pattern>
+</defs>
+<rect width="2560" height="1440" fill="url(#bg)"/><rect width="2560" height="1440" fill="url(#grid)"/>
+<ellipse cx="505" cy="722" rx="690" ry="480" fill="url(#flare)" opacity=".58"/><ellipse cx="2080" cy="710" rx="650" ry="480" fill="#287dff" opacity=".26" filter="url(#glow)"/>
+<!-- distant arena -->
+<path d="M0 1135 260 830 380 930 570 690 750 1020 915 870 1110 1090 1290 880 1480 1020 1710 720 1870 960 2070 620 2225 905 2405 740 2560 920V1440H0Z" fill="#0a1027" opacity=".88"/>
+<path d="M0 1220 300 1040 470 1110 680 890 870 1105 1050 1010 1280 1170 1510 950 1720 1125 1950 830 2160 1060 2375 900 2560 1040V1440H0Z" fill="#0e1530"/>
+<path d="M0 1240H2560M0 1320H2560" stroke="#7789ff" stroke-opacity=".16" stroke-width="3"/>
+<!-- left original champion: solar blades -->
+<g transform="translate(435 725)" stroke-linejoin="round" filter="url(#depth)">
+ <path d="M-205 380 45-265 105-245-106 420Z" fill="url(#gold)" opacity=".16" filter="url(#glow)"/>
+ <path d="M-118 303Q-165 191-141 84L-200 5-157-56-104-16Q-61-97 20-91L79-151 132-102 110-45Q169 31 132 130L190 232 104 268 53 199-44 220-60 324Z" fill="url(#armorGold)" stroke="url(#metal)" stroke-width="11"/>
+ <path d="M-128 78Q-112-17-64-69M-91 207Q-22 154 38 187M-31 275 4 226M103 147l35 78" fill="none" stroke="#fff0c4" stroke-opacity=".52" stroke-width="7"/>
+ <path d="M-143 76Q-110-103-4-155L33-123Q-46-56-48 56Z" fill="#fff0c0"/><path d="M-140 79Q-96-53-19-104L-43 54Z" fill="#ff973f"/>
+ <path d="M-108 41 14 16 38 67-83 105Z" fill="#10192e"/><path d="M-76 49 6 32" stroke="#ffe7a2" stroke-width="12"/>
+ <path d="M-171 132-296 52-315 74-198 191M109 133 251 11 271 32 165 200" fill="none" stroke="url(#gold)" stroke-width="19"/>
+ <path d="M-87 220Q-183 346-224 440L-100 409-13 262M39 235Q142 334 173 438L66 409-43 267" fill="#19233e" stroke="#ffad55" stroke-width="10"/>
+ <path d="M-99 317-155 409M77 314 121 409" stroke="#fff0bd" stroke-width="12"/>
+ <circle cx="179" cy="-92" r="76" fill="none" stroke="#ffb645" stroke-width="11" stroke-dasharray="26 15"/><circle cx="179" cy="-92" r="45" fill="#ffb645" opacity=".22"/>
+</g>
+<!-- right original champion: gravity armor -->
+<g transform="translate(2120 728)" stroke-linejoin="round" filter="url(#depth)">
+ <path d="M-180 340Q-70 100-100-150L105-210Q55 50 220 356Z" fill="#53f5ed" opacity=".12" filter="url(#glow)"/>
+ <path d="M-145 409-112 205Q-190 95-127-35L-182-118-121-173-62-130Q7-180 76-134L138-188 193-128 142-60Q188 78 107 189L139 415 40 434-9 274-70 434Z" fill="url(#armorBlue)" stroke="url(#ice)" stroke-width="11"/>
+ <path d="M-111 19Q-87-91-30-126M-100 212Q-15 156 75 179M80 235l43 155M-77 300l-61 104" fill="none" stroke="#d8ffff" stroke-opacity=".48" stroke-width="8"/>
+ <path d="M-112 16Q-93-141 13-168L91-131Q47-73 50 5L-18 75Z" fill="#292746" stroke="#8af7ed" stroke-width="7"/>
+ <path d="M-130 48 1 10 103 49 71 154-31 185-123 135Z" fill="#30304d" stroke="#64dcd9" stroke-width="9"/>
+ <path d="M-20 85 2 76 23 86 18 122 0 131-18 118Z" fill="#a1ffff"/>
+ <path d="M-129 83-264 9-277 38-155 153M130 84 269 1 282 31 165 159" fill="none" stroke="#72eeea" stroke-width="17"/>
+ <path d="M-106 244-191 445-92 430-22 263M72 245Q171 328 191 431L91 428 25 265" fill="#17182f" stroke="#60cfdd" stroke-width="10"/>
+ <path d="M-154-35Q-97-100-36-68L-56-24-120-2Z" fill="#b7ffff"/><path d="M36-83Q98-113 146-56L115-21 48-35Z" fill="#b7ffff"/>
+ <path d="M-212 156Q-308 243-277 346M205 156Q308 250 258 356" fill="none" stroke="#7277fd" stroke-width="12" stroke-dasharray="22 17"/>
+</g>
+<!-- energy collision and central title zone -->
+<path d="M793 700 1040 610 1150 700 1280 548 1410 710 1540 604 1775 720" fill="none" stroke="#fff2bb" stroke-width="12" opacity=".74"/>
+<circle cx="1280" cy="720" r="260" fill="#11152b" fill-opacity=".88" stroke="url(#metal)" stroke-opacity=".68" stroke-width="7"/><circle cx="1280" cy="720" r="245" fill="none" stroke="#8cf4ee" stroke-opacity=".45" stroke-width="2"/>
+<text x="1280" y="692" text-anchor="middle" fill="#202846" stroke="#111322" stroke-width="18" paint-order="stroke" font-family="Arial,sans-serif" font-size="112" font-weight="900" letter-spacing="6" transform="translate(0 8)">BATTLE</text><text x="1280" y="692" text-anchor="middle" fill="url(#word)" filter="url(#titleGlow)" font-family="Arial,sans-serif" font-size="112" font-weight="900" letter-spacing="6">BATTLE</text>
+<text x="1280" y="805" text-anchor="middle" fill="#301d34" stroke="#101321" stroke-width="18" paint-order="stroke" font-family="Arial,sans-serif" font-size="112" font-weight="900" letter-spacing="13" transform="translate(0 8)">FORGE</text><text x="1280" y="805" text-anchor="middle" fill="url(#gold)" filter="url(#titleGlow)" font-family="Arial,sans-serif" font-size="112" font-weight="900" letter-spacing="13">FORGE</text>
+<path d="M1042 850H1518" stroke="#70e9e8" stroke-width="4" opacity=".8"/><text x="1280" y="898" text-anchor="middle" fill="#b9c4e4" font-family="Arial,sans-serif" font-size="26" letter-spacing="9">ORIGINAL HEROES. EPIC CLASHES.</text>
+<g fill="#fff2ba"><path d="m1000 538 13 32 33 7-33 9-13 33-9-33-34-9 34-7Z"/><path d="m1590 510 9 22 24 6-24 6-9 23-7-23-23-6 23-6Z"/></g>
+</svg>
