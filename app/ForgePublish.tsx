@@ -70,7 +70,7 @@ export function ForgePublish({
   return (
     <section className="card guide-card" aria-labelledby="publish-title">
       <div className="cardhead" id="publish-title">
-        05 / CUT, POST, AND GROW
+        06 / CUT, POST, AND GROW
       </div>
 
       <p className="guide-lead">
@@ -171,15 +171,17 @@ export function ForgePublish({
 
       <div className="guide-tips">
         <p>
-          <strong>YouTube:</strong> Studio → Create → Upload videos. Paste title, then description. Upload the cover
-          still. Choose Public.
+          <strong>Do section 05 first:</strong> private preview, cover frame, not made for kids, then Public once. Copy
+          the Shorts title and description from this kit when you upload.
         </p>
         <p>
-          <strong>Instagram / TikTok / Facebook:</strong> use the same 9:16 file and caption. Keep the first line punchy;
-          hashtags can sit at the end.
+          <strong>YouTube Shorts:</strong> Studio → Create → Upload videos. Paste{" "}
+          <code className="inline-code">Name vs Name #animefight #shorts</code>, then the description. If notify is
+          greyed out, the video was already made public.
         </p>
         <p>
-          <strong>Hook:</strong> ask “Who wins?” in the first comment to boost replies.
+          <strong>Instagram / TikTok / Facebook:</strong> same 9:16 file and caption. First line punchy; hashtags at the
+          end.
         </p>
       </div>
     </section>
