@@ -25,7 +25,7 @@ export function ChannelBranding({ onCopied }: { onCopied: (message: string) => v
   return (
     <section className="card guide-card" aria-labelledby="branding-title">
       <div className="cardhead" id="branding-title">
-        06 / SET UP YOUR YOUTUBE CHANNEL
+        07 / SET UP YOUR YOUTUBE CHANNEL
       </div>
 
       <p className="guide-lead">

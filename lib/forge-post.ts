@@ -16,10 +16,8 @@ function cleanName(value: string, fallback: string) {
   return name || fallback;
 }
 
-function shortLine(value: string, max: number) {
-  const cleaned = value.trim().replace(/\s+/g, " ").replace(/\.$/, "");
-  if (!cleaned) return "";
-  return cleaned.length > max ? `${cleaned.slice(0, max - 1).trim()}…` : cleaned;
+function cleanLine(value: string) {
+  return value.trim().replace(/\s+/g, " ");
 }
 
 function tagify(value: string) {
@@ -54,36 +52,17 @@ export type ForgePostPack = {
 export function buildForgePost(input: ForgePostInput): ForgePostPack {
   const a = cleanName(input.name1, "Fighter One");
   const b = cleanName(input.name2, "Fighter Two");
-  const aLook = shortLine(input.look1, 140) || "an original fighter with a bold silhouette";
-  const bLook = shortLine(input.look2, 140) || "an original fighter with a bold silhouette";
-  const aPower = shortLine(input.power1, 90) || "a signature ability";
-  const bPower = shortLine(input.power2, 90) || "a signature ability";
-  const place = shortLine(input.arena, 110) || "an original battlefield";
+  const aLook = cleanLine(input.look1) || "an original fighter with a bold silhouette";
+  const bLook = cleanLine(input.look2) || "an original fighter with a bold silhouette";
+  const aPower = cleanLine(input.power1) || "a signature ability";
+  const bPower = cleanLine(input.power2) || "a signature ability";
+  const place = cleanLine(input.arena) || "an original battlefield";
   const tone = input.tone.trim() || "intense";
   const style = input.style.trim() || "cinematic animation";
 
-  const titleOptions = [
-    `${a} vs ${b}`,
-    `${a} vs ${b}: First Spark`,
-    `${a} vs ${b} | One Arena Left`,
-    `Clash: ${a} & ${b}`,
-    `${a} Meets ${b}`,
-    `Nightfall Duel: ${a} vs ${b}`,
-    `${a} vs ${b} — Hold the Last Frame`,
-    `Two Originals. One Collision. ${a} vs ${b}`,
-    `${a} vs ${b}: The Quiet Before Impact`,
-    `Forge Match ${a} × ${b}`,
-  ];
-
-  const hash = Math.abs(
-    `${a}|${b}|${input.arena}|${input.tone}`.split("").reduce((sum, char) => (sum * 33 + char.charCodeAt(0)) >>> 0, 7),
-  );
-  let title = titleOptions[hash % titleOptions.length];
-  if (title.length > 90) {
-    title = `${a} vs ${b}`;
-  }
-
-  const shortsTitle = withShortsTags(title.length > 70 ? `${a} vs ${b}` : title);
+  // Shorts swipe titles stay plain "Name vs Name" — that format outperformed poetic subtitles.
+  const title = `${a} vs ${b}`;
+  const shortsTitle = withShortsTags(title);
 
   const hashtags = [
     "#BattleForge",

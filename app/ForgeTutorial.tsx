@@ -103,10 +103,10 @@ export function ForgeTutorial({
             </p>
           </li>
           <li>
-            <h3>Export, then post</h3>
+            <h3>Export, then optimize</h3>
             <p>
-              Download the best take. Add sound if needed, then use the posting kit below for YouTube, Instagram,
-              TikTok, and Facebook.
+              Download the best take. Next section walks you through Shorts packaging, private preview, and the first
+              Public publish before you use the posting kit.
             </p>
           </li>
         </ol>
@@ -153,7 +153,7 @@ export function ForgeTutorial({
             <h3>Assemble in Scenebuilder</h3>
             <p>
               Open <strong>Scenebuilder</strong>, drop clips in order, trim the heads and tails, preview, then download
-              the scene. Use the posting kit below for titles, captions, and uploads.
+              the scene. Use the next section to optimize before publishing, then the posting kit for titles and captions.
             </p>
           </li>
         </ol>

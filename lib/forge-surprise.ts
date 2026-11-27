@@ -1,8 +1,12 @@
+export type Gender = "female" | "male";
+
 export type SurpriseFighters = {
   name1: string;
+  gender1: Gender;
   look1: string;
   power1: string;
   name2: string;
+  gender2: Gender;
   look2: string;
   power2: string;
   arena: string;
@@ -36,7 +40,7 @@ const OUTFITS = [
   "lacquered ivory plates over black workwear",
   "transparent vinyl armor with heartbeat lights under the skin",
   "oil-stained overalls and a wrench-sword harness",
-  "a burning silk trench that sheds ash as she moves",
+  "a burning silk trench that sheds ash while moving",
   "matte habit-armor lined with spent shell casings",
   "a hologram hoodie torn into pixel ribbons",
   "crystal-plated streetwear breathing cold fog",
@@ -54,7 +58,7 @@ const HAIR = [
   "cobalt braids tipped with tiny weather vanes",
   "chalk-white buzzcut edged in gold fracture lines",
   "ash-blonde undercut leaving molten footprints in memory",
-  "hair splitting into light beams when they smile",
+  "hair splitting into light beams when smiling",
   "a storm-cloud afro threaded with copper bells",
   "ink-black bob that drips calligraphy mid-spin",
   "silver cornrows ending in tiny orbiting rings",
@@ -90,20 +94,20 @@ const EXTRAS = [
   "armor seams glowing whenever a finisher charges",
 ] as const;
 
-const POWERS = [
+const POWER_TEMPLATES = [
   "Writes glowing graffiti that becomes real weapons mid-air",
   "Reels the wind into cutting ribbons that rewrite the path of falling debris",
   "Grows living ivory constructs from impact points that lock opponents mid-strike",
-  "Turns sound into solid shock-ribbons she can ride like pink highways",
+  "Turns sound into solid shock-ribbons {subject} can ride like pink highways",
   "Summons a scrapyard dragon that rebuilds mid-fight from wreckage",
-  "Opens mirror-fire portals she can step through and reappear behind foes",
+  "Opens mirror-fire portals {subject} can step through and reappear behind foes",
   "Fires silence rounds that erase sound and knock people through walls",
-  "Rewinds the last three seconds of anyone she touches, scrubbing their last move",
+  "Rewinds the last three seconds of anyone {subject} touches, scrubbing their last move",
   "Freezes motion itself into breakable ice sculptures of almost-hits",
   "Deletes matter into clean black circles that snap shut with a clean pop",
   "Splits into seven colorful clones that strike in perfect sync",
   "Commands gravity to kneel, crushing foes into elegant spirals",
-  "Infects the arena so walls attack on her cue",
+  "Infects the arena so walls attack on {possessive} cue",
   "Punches fault lines that chase the opponent like living roads",
   "Turns every dropped object into orbiting blade satellites",
   "Blooms a garden of glass knives that sing while they cut",
@@ -155,20 +159,48 @@ function pickName(used: Set<string>) {
   return name;
 }
 
-function buildLook() {
-  return `A ${pick(ATTITUDES)} ${pick(ARCHETYPES)} in ${pick(OUTFITS)}, ${pick(HAIR)}, ${pick(FACE)}, ${pick(EXTRAS)}`;
+export function genderWords(gender: Gender) {
+  if (gender === "female") {
+    return { label: "female", subject: "she", object: "her", possessive: "her", person: "woman" };
+  }
+  return { label: "male", subject: "he", object: "him", possessive: "his", person: "man" };
+}
+
+export function buildLook(gender: Gender) {
+  const { label } = genderWords(gender);
+  return `A ${label} ${pick(ATTITUDES)} ${pick(ARCHETYPES)} in ${pick(OUTFITS)}, ${pick(HAIR)}, ${pick(FACE)}, ${pick(EXTRAS)}`;
+}
+
+export function buildPower(gender: Gender) {
+  const words = genderWords(gender);
+  return pick(POWER_TEMPLATES)
+    .replaceAll("{subject}", words.subject)
+    .replaceAll("{object}", words.object)
+    .replaceAll("{possessive}", words.possessive);
+}
+
+export function detectGender(look: string): Gender {
+  const head = look.trim().slice(0, 48).toLowerCase();
+  if (/\bfemale\b|\bwoman\b|\bgirl\b/.test(head)) return "female";
+  if (/\bmale\b|\bman\b|\bboy\b/.test(head)) return "male";
+  return "female";
 }
 
 export function createSurpriseFighters(): SurpriseFighters {
   const used = new Set<string>();
-  const power1 = pick(POWERS);
+  const femaleFirst = Math.random() < 0.5;
+  const gender1: Gender = femaleFirst ? "female" : "male";
+  const gender2: Gender = femaleFirst ? "male" : "female";
+  const power1 = buildPower(gender1);
   return {
     name1: pickName(used),
-    look1: buildLook(),
+    gender1,
+    look1: buildLook(gender1),
     power1,
     name2: pickName(used),
-    look2: buildLook(),
-    power2: pick(POWERS, power1),
+    gender2,
+    look2: buildLook(gender2),
+    power2: buildPower(gender2),
     arena: pick(ARENAS),
   };
 }

@@ -15,10 +15,11 @@ import {
   saveMatchup,
   type SavedMatchup,
 } from "@/lib/saved-matchups";
-import { createSurpriseFighters } from "@/lib/forge-surprise";
+import { createSurpriseFighters, detectGender, type Gender } from "@/lib/forge-surprise";
 import { ChannelBranding } from "./ChannelBranding";
 import { ForgePublish } from "./ForgePublish";
 import { ForgeTutorial } from "./ForgeTutorial";
+import { PublishOptimize } from "./PublishOptimize";
 import {
   CopyIcon,
   DownloadIcon,
@@ -46,29 +47,33 @@ const STYLES = [
 const DURATIONS = ["15 seconds", "30 seconds", "45 seconds", "60 seconds"] as const;
 
 const TONES = [
-  "All-out ferocious and relentless — no mercy, no breathing room",
-  "Violent, high-stakes, and catastrophic",
-  "Operatic destruction with life-or-death intensity",
-  "Tense, brutal, and tactical — every hit could end it",
-  "Mythic, furious, and world-breaking",
-  "Emotional, bitter, and desperate to survive",
-  "High-energy berserk spectacle that never lets up",
+  "Mythic and dramatic",
+  "All-out ferocious and relentless",
+  "High-energy and spectacular",
+  "Catastrophic and operatic",
+  "Tense and tactical",
+  "Emotional and bittersweet",
+  "Playful with comic timing",
 ] as const;
 
 const ENDINGS = [
-  "Fighter One lands a charged signature finisher; Fighter Two is knocked out cold and stays down",
-  "Fighter Two lands a charged signature finisher; Fighter One is knocked out cold and stays down",
-  "Fighter One's ultimate kills Fighter Two in a stylish, non-graphic final blow — body goes still in the dust",
-  "Fighter Two's ultimate kills Fighter One in a stylish, non-graphic final blow — body goes still in the dust",
-  "A last-second reversal: the underdog's finisher drops the favorite for good; they do not get up",
-  "Both fire ultimates; only one survives the impact — the other collapses and does not rise",
+  "A last-second comeback that detonates the arena",
+  "A last-second dual surge that detonates the arena; both still standing",
+  "Both signature finishers collide; neither falls",
+  "A final surge that remakes the battlefield",
+  "Mirrored last strikes cancel out; both walk away iconic",
+  "A respectful draw after an all-or-nothing exchange",
 ] as const;
+
+const GENDERS: Gender[] = ["female", "male"];
 
 type ForgeState = {
   name1: string;
+  gender1: Gender;
   look1: string;
   power1: string;
   name2: string;
+  gender2: Gender;
   look2: string;
   power2: string;
   arena: string;
@@ -80,46 +85,37 @@ type ForgeState = {
 
 const DEFAULTS: ForgeState = {
   name1: "Kite",
+  gender1: "female",
   look1:
-    "A wiry sky courier in a patched storm-cloak weighted with glass charms, cobalt braids tipped with tiny weather vanes, palms scarred with kite-string maps and eyes full of moving weather, boots leaving temporary glyphs on whatever they touch",
+    "A female wiry sky courier in a patched storm-cloak weighted with glass charms, cobalt braids tipped with tiny weather vanes, palms scarred with kite-string maps and eyes full of moving weather, boots leaving temporary glyphs on whatever they touch",
   power1: "Reels the wind into cutting ribbons that rewrite the path of falling debris",
   name2: "Marrow",
+  gender2: "male",
   look2:
-    "A soft-spoken bone sculptor in lacquered ivory plates over black workwear, chalk-white buzzcut edged in gold fracture lines, a soft face under a cracked golden mask, armor seams glowing whenever a finisher charges",
+    "A male soft-spoken bone sculptor in lacquered ivory plates over black workwear, chalk-white buzzcut edged in gold fracture lines, a soft face under a cracked golden mask, armor seams glowing whenever a finisher charges",
   power2: "Grows living ivory constructs from impact points that lock opponents mid-strike",
   arena: "A floating bone-and-silk atelier tearing open above a crimson monsoon city",
-  style: STYLES[0],
+  style: "Graphic novel motion-comic",
   duration: "30 seconds",
-  tone: "All-out ferocious and relentless — no mercy, no breathing room",
-  ending: "Fighter One lands a charged signature finisher; Fighter Two is knocked out cold and stays down",
+  tone: "Mythic and dramatic",
+  ending: "A last-second comeback that detonates the arena",
 };
 
 function buildPrompt(state: ForgeState) {
   const a = state.name1.trim() || "Fighter One";
   const b = state.name2.trim() || "Fighter Two";
+  const lookA = state.look1.trim();
+  const lookB = state.look2.trim();
   const powerA = state.power1.trim() || "a signature ability";
   const powerB = state.power2.trim() || "a signature ability";
 
-  return `Create an original ${state.duration} MAXIMUM-INTENSITY Hollywood-meets-anime cinematic battle sequence in the style of ${state.style}. Mood: ${state.tone}. This must feel like the most important fight of their lives: vicious, breathless, and addictive to watch. Theatrical trailer energy crossed with premium anime sakuga — huge scale, emotional close-ups, impossibly stylish motion, and zero dead air. Every second raises the stakes. Prioritize a brutal escalating arc with a clear climax — not limp trading blows, not chill posing.
-
-INTENSITY RULES: Fight like survival is on the line. Hits land hard — shockwaves, debris storms, cracked ground, armor sparking, hair whipping, clothes tearing from force. Faces show rage, fear, grit, and triumph. Speed up after the stare-down: rapid counters, near-misses that shred the environment, momentum swings. Keep geography readable but destruction constant. Make the audience flinch at impacts and lean in for the finisher.
-
+  return `Create an original ${state.duration} Hollywood-meets-anime cinematic battle sequence in the style of ${state.style}. Mood: ${state.tone}. Make it feel like a theatrical trailer fight crossed with premium anime sakuga: huge scale, emotional close-ups, and impossibly stylish motion.
 CHARACTERS (both original designs; do not resemble existing copyrighted characters, actors, or franchise costumes):
-• ${a}: ${state.look1.trim()}. Ability: ${powerA}.
-• ${b}: ${state.look2.trim()}. Ability: ${powerB}.
-
-SETTING: ${state.arena.trim()}. Treat it as a Hollywood set piece and an anime battlefield collapsing in real time — dramatic scale, beautiful violent destruction, readable geography. The arena must shatter, buckle, and erupt from big hits, especially the finisher.
-
-STRUCTURE — five relentless beats, each hotter than the last:
-1) ESTABLISH (short): widescreen arena, then a murderously charged stare-down — wind screaming, sparks, silent tension, both ready to end the other. Sell both silhouettes fast.
-2) OPENING CLASH (hard): ${a} attacks first with ${powerA} as a blockbuster VFX detonation; ${b} answers with ${powerB} in a vicious stylish reversal. The first exchange should already feel like a climax for a weaker fight.
-3) ESCALATION (chaotic): mid-air chase, environment-as-weapon, walls exploding into projectiles, whiplash camera. Each fighter lands a crushing advantage that nearly ends it. Faces expressive; costumes locked; motion ferocious.
-4) NEAR FALL (desperate): underdog almost dies — slammed through structure, cracked armor, bloodless but brutal damage language (dirt, sparks, smoke, trembling hands), eyes still burning. Hold just long enough that the comeback hurts.
-5) FINISHER (mandatory life-or-death climax): charge-up with camera push-in, sound thinning, energy screaming around the winner's signature ability. Then one decisive ultimate impact — impact frame / smash cut / frozen sakuga still — that remakes the arena and ends the fight. The loser must go down and stay down: knockout or death, no tie, no walk-away. Show the collapse clearly (body hits the ground, lights leave the eyes or breath stops, no getting up). Stylish and non-graphic: no gore, no blood spray, no body horror — finality through silence, dust, and a still body. Resolution: ${state.ending}. Beat on the fallen fighter, then winner's dominant poster pose over them in the settling storm.
-
-CAMERA & PAYOFF: Aggressive Hollywood camera language (crane crashes, violent orbits, smash cuts, handheld chaos into IMAX wides) mixed with anime fight grammar (speed-line storms, multi-impact frames, dramatic stills, afterimage dashes). Hits should feel heavy. Give the finisher the longest, clearest punctuation in the clip. Make the audience feel every blow and know someone lost for good.
-
-VISUAL DIRECTION: ${state.style}; Hollywood blockbuster cinematography blended with high-end anime aesthetics, hyper-appealing original character designs, bold silhouettes, cel-shaded accents or premium animated feature shading as fits the style, anamorphic lens flares, volumetric god rays, sakuga-level motion on key hits, rich color contrast, sparkling energy trails, detailed costumes and materials, raw emotional facial acting, crushing impact with elegant lethal choreography, trailer-grade composition, consistent faces and outfits across shots. Maximum intensity, spectacle over gore: exciting, stylish, non-graphic, defeat final. No logos, existing character names, recognizable franchise designs, borrowed music, or text artifacts. Make it feel like opening-weekend war — the fight that breaks the internet.`;
+• ${a}: ${lookA}. Ability: ${powerA}.
+• ${b}: ${lookB}. Ability: ${powerB}.
+SETTING: ${state.arena.trim()}. Treat the location like a Hollywood set piece and an anime battlefield at once — dramatic scale, beautiful destruction, readable geography.
+ACTION: Open with a widescreen establishing shot, then a charged anime-style stare-down with wind, sparks, and silent tension. ${a} launches first with a signature ability that fills the frame like a blockbuster VFX beat; ${b} counters with sharper anime timing and a stylish reversal. Escalate through five clear acts: opening clash, mid-air chase, environment used as a weapon, near-defeat close-up, final surge. Mix Hollywood camera language (crane, orbit, smash cut, IMAX-feeling wide) with anime fight grammar (speed lines energy, impact frames, dramatic stills, afterimage dashes). Keep both faces expressive and costumes locked. Finish with: ${state.ending}. End on a heroic final pose worthy of a poster.
+VISUAL DIRECTION: ${state.style}; Hollywood blockbuster cinematography blended with high-end anime aesthetics, hyper-appealing original character designs, bold silhouettes, cel-shaded accents or premium animated feature shading as fits the style, anamorphic lens flares, volumetric god rays, sakuga-level motion on key hits, rich color contrast, sparkling energy trails, detailed costumes and materials, emotional facial acting, crushing impact with elegant choreography, trailer-grade composition, consistent faces and outfits across shots. Spectacle over gore: exciting, stylish, non-graphic. No logos, existing character names, recognizable franchise designs, borrowed music, or text artifacts. Make it feel like opening weekend.`;
 }
 
 export function BattleForge() {
@@ -218,10 +214,11 @@ export function BattleForge() {
   }
 
   function loadCharacter(character: SavedCharacter, slot: "one" | "two") {
+    const gender = detectGender(character.look);
     const next =
       slot === "one"
-        ? { ...state, name1: character.name, look1: character.look, power1: character.power }
-        : { ...state, name2: character.name, look2: character.look, power2: character.power };
+        ? { ...state, name1: character.name, gender1: gender, look1: character.look, power1: character.power }
+        : { ...state, name2: character.name, gender2: gender, look2: character.look, power2: character.power };
     setState(next);
     generate(next);
     showToast(`Loaded ${character.name} as Fighter ${slot === "one" ? "One" : "Two"}`);
@@ -263,9 +260,11 @@ export function BattleForge() {
   function loadMatchup(matchup: SavedMatchup) {
     const next = {
       name1: matchup.name1,
+      gender1: detectGender(matchup.look1),
       look1: matchup.look1,
       power1: matchup.power1,
       name2: matchup.name2,
+      gender2: detectGender(matchup.look2),
       look2: matchup.look2,
       power2: matchup.power2,
       arena: matchup.arena,
@@ -335,6 +334,14 @@ export function BattleForge() {
                 <h2>Fighter One</h2>
                 <label htmlFor="name1">NAME</label>
                 <input id="name1" value={state.name1} maxLength={40} onChange={(event) => update("name1", event.target.value)} />
+                <label htmlFor="gender1">GENDER</label>
+                <select id="gender1" value={state.gender1} onChange={(event) => update("gender1", event.target.value as Gender)}>
+                  {GENDERS.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
                 <label htmlFor="look1">LOOK & SILHOUETTE</label>
                 <textarea id="look1" value={state.look1} onChange={(event) => update("look1", event.target.value)} />
                 <label htmlFor="power1">SIGNATURE ABILITY</label>
@@ -348,6 +355,14 @@ export function BattleForge() {
                 <h2>Fighter Two</h2>
                 <label htmlFor="name2">NAME</label>
                 <input id="name2" value={state.name2} maxLength={40} onChange={(event) => update("name2", event.target.value)} />
+                <label htmlFor="gender2">GENDER</label>
+                <select id="gender2" value={state.gender2} onChange={(event) => update("gender2", event.target.value as Gender)}>
+                  {GENDERS.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
                 <label htmlFor="look2">LOOK & SILHOUETTE</label>
                 <textarea id="look2" value={state.look2} onChange={(event) => update("look2", event.target.value)} />
                 <label htmlFor="power2">SIGNATURE ABILITY</label>
@@ -522,6 +537,8 @@ export function BattleForge() {
       </div>
 
       <ForgeTutorial hasPrompt={Boolean(result.trim())} onCopyPrompt={() => void copyPrompt()} />
+
+      <PublishOptimize />
 
       <ForgePublish
         battle={{
