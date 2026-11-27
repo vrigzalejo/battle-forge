@@ -77,8 +77,8 @@ function hashName(name: string): number {
   return value;
 }
 
-const women = new Set(["elizabeth", "jane", "mary", "lydia", "kitty", "catherine", "charlotte", "caroline", "elinor", "marianne", "margaret", "emma", "harriet", "anne", "fanny", "eleanor", "louisa", "isabella", "sophia", "alice", "helen", "clara", "rose", "edith", "lucy", "susan", "rebecca", "olivia", "amelia"]);
-const men = new Set(["fitzwilliam", "george", "charles", "edward", "henry", "john", "william", "thomas", "james", "robert", "michael", "david", "richard", "frank", "arthur", "philip", "harry", "peter", "andrew", "nicholas", "colin", "willoughby"]);
+const women = new Set(["elizabeth", "jane", "mary", "lydia", "kitty", "catherine", "charlotte", "caroline", "elinor", "marianne", "margaret", "emma", "harriet", "anne", "fanny", "eleanor", "louisa", "isabella", "sophia", "alice", "helen", "clara", "rose", "edith", "lucy", "susan", "rebecca", "olivia", "amelia", "mara", "naomi", "adele", "ruth", "lena", "iris", "nora", "june", "celia", "esther", "ada"]);
+const men = new Set(["fitzwilliam", "george", "charles", "edward", "henry", "john", "william", "thomas", "james", "robert", "michael", "david", "richard", "frank", "arthur", "philip", "harry", "peter", "andrew", "nicholas", "colin", "willoughby", "elias", "jonah", "owen", "felix", "hugo", "theo", "simon", "miles", "paul"]);
 
 function firstName(name: string): string {
   return name
@@ -102,35 +102,52 @@ function article(word: string): string {
   return /^[aeiou]/i.test(word) ? "an" : "a";
 }
 
-function costume(period: Period, role: Role, hair: string, cloth: string, complexion: string): string {
+function costume(period: Period, role: Role, hair: string, cloth: string, complexion: string, eyes: string, age: string): string {
   const hairLine = `${hair} hair`;
   const clothWord = `${article(cloth)} ${cloth}`;
+  const face = `${complexion}, ${eyes}, natural skin texture with fine pores, no beauty filter`;
   if (period === "regency" || period === "early") {
-    if (role === "young-woman") return `Young woman with ${hairLine} pinned in a soft Regency updo, ${complexion}, fine brows, an empire-waist ${cloth} muslin gown, a ribbon beneath the bust, short sleeves, and light slippers.`;
-    if (role === "older-woman") return `Older woman with ${hairLine} beneath a lace cap, ${complexion}, a high-waisted ${cloth} silk gown, a shawl, and a fuller skirt.`;
-    if (role === "older-man") return `Older man with ${hairLine} brushed back, ${complexion}, a lined face, a dark coat, ${clothWord} waistcoat, a white cravat, breeches, and worn boots.`;
-    return `Young man with ${hairLine} brushed forward, ${complexion}, clean-shaven, a dark Regency tailcoat, ${clothWord} waistcoat, a high white cravat, breeches, and tall boots.`;
+    if (role === "young-woman") return `${age} woman with ${hairLine} pinned in a soft Regency updo, ${face}, fine brows, an empire-waist ${cloth} muslin gown with visible weave, a ribbon beneath the bust, short sleeves, and light slippers. Photoreal costume detail.`;
+    if (role === "older-woman") return `${age} woman with ${hairLine} beneath a lace cap, ${face}, a high-waisted ${cloth} silk gown with a lived-in sheen, a shawl, and a fuller skirt. Photoreal costume detail.`;
+    if (role === "older-man") return `${age} man with ${hairLine} brushed back, ${face}, a lined face, a dark wool coat, ${clothWord} waistcoat, a white cravat, breeches, and worn leather boots. Photoreal costume detail.`;
+    return `${age} man with ${hairLine} brushed forward, ${face}, clean-shaven, a dark Regency tailcoat, ${clothWord} waistcoat, a high white cravat, breeches, and tall boots. Photoreal costume detail.`;
   }
   if (period === "victorian") {
-    if (role === "young-woman") return `Young woman with ${hairLine} in a braided updo, ${complexion}, a high-necked ${cloth} day dress, a fitted bodice, a full skirt, and button boots.`;
-    if (role === "older-woman") return `Older woman with ${hairLine} under a cap, ${complexion}, a dark ${cloth} gown, a brooch, and a heavy shawl.`;
-    if (role === "older-man") return `Older man with ${hairLine} and side whiskers, ${complexion}, a black frock coat, ${clothWord} waistcoat, a watch chain, and a top hat in hand.`;
-    return `Young man with ${hairLine} neatly parted, ${complexion}, a fitted dark coat, ${clothWord} waistcoat, a stiff collar, and polished shoes.`;
+    if (role === "young-woman") return `${age} woman with ${hairLine} in a braided updo, ${face}, a high-necked ${cloth} day dress with a fitted bodice, a full skirt, and button boots. Photoreal costume detail.`;
+    if (role === "older-woman") return `${age} woman with ${hairLine} under a cap, ${face}, a dark ${cloth} gown, a brooch, and a heavy shawl. Photoreal costume detail.`;
+    if (role === "older-man") return `${age} man with ${hairLine} and side whiskers, ${face}, a black frock coat, ${clothWord} waistcoat, a watch chain, and a top hat in hand. Photoreal costume detail.`;
+    return `${age} man with ${hairLine} neatly parted, ${face}, a fitted dark coat, ${clothWord} waistcoat, a stiff collar, and polished shoes. Photoreal costume detail.`;
   }
   if (period === "now" || period === "late") {
-    if (role === "young-woman" || role === "older-woman") return `${role === "older-woman" ? "Older woman" : "Young woman"} with ${hairLine} worn down, ${complexion}, ${cloth} everyday clothes, a simple coat, and the same shoes in every clip.`;
-    return `${role === "older-man" ? "Older man" : "Young man"} with ${hairLine} cut short, ${complexion}, ${clothWord} shirt and jacket, plain trousers, and the same shoes in every clip.`;
+    if (role === "young-woman" || role === "older-woman") return `${age} woman with ${hairLine} worn down, ${face}, ${cloth} everyday clothes with natural fabric detail, a simple coat, and the same shoes in every clip. Photoreal costume detail.`;
+    return `${age} man with ${hairLine} cut short, ${face}, ${clothWord} shirt and jacket, plain trousers, and the same shoes in every clip. Photoreal costume detail.`;
   }
-  if (role === "young-woman" || role === "older-woman") return `${role === "older-woman" ? "Older woman" : "Young woman"} with ${hairLine} styled close to the head, ${complexion}, ${clothWord} dress of the period, and a coat that stays the same.`;
-  return `${role === "older-man" ? "Older man" : "Young man"} with ${hairLine} cut short, ${complexion}, ${clothWord} suit, a collared shirt, and the same coat in every clip.`;
+  if (role === "young-woman" || role === "older-woman") return `${age} woman with ${hairLine} styled close to the head, ${face}, ${clothWord} dress of the period, and a coat that stays the same. Photoreal costume detail.`;
+  return `${age} man with ${hairLine} cut short, ${face}, ${clothWord} suit, a collared shirt, and the same coat in every clip. Photoreal costume detail.`;
 }
 
 function characterLook(name: string, period: Period): string {
   const hairs = ["dark brown", "black", "auburn", "chestnut", "deep brown", "warm brown"];
   const cloths = ["ivory", "sage", "dusty blue", "warm cream", "muted rose", "slate"];
-  const complexions = ["a warm complexion", "a fair complexion", "an olive complexion"];
+  const complexions = ["warm olive skin", "fair skin with a soft flush", "medium skin with a golden undertone"];
+  const eyes = ["hazel eyes", "dark brown eyes", "grey-green eyes", "deep brown eyes"];
+  const ages = {
+    "young-woman": "a woman about 28",
+    "young-man": "a man about 30",
+    "older-woman": "a woman about 54",
+    "older-man": "a man about 56",
+  } as const;
+  const role = roleOf(name);
   const pick = hashName(name);
-  return costume(period, roleOf(name), hairs[pick % hairs.length], cloths[pick % cloths.length], complexions[pick % complexions.length]);
+  return costume(
+    period,
+    role,
+    hairs[pick % hairs.length],
+    cloths[pick % cloths.length],
+    complexions[pick % complexions.length],
+    eyes[pick % eyes.length],
+    ages[role],
+  );
 }
 
 function fallbackLocation(period: Period): string {
@@ -199,9 +216,9 @@ function grounds(place: string, period: Period): { room: string; lane: string; p
 }
 
 function posture(index: number): string {
-  if (index === 0) return "Alert eyes. Stands slightly forward, weight subtly on one foot. The eyes often move before the head.";
-  if (index === 1) return "Stands a half-step back, shoulders squared, gaze controlled.";
-  if (index === 2) return "Observant and composed. Remains beside the lead without drawing focus.";
+  if (index === 0) return "Alert eyes with a micro-expression that reads in close-up. Stands slightly forward, weight subtly on one foot. The eyes often move before the head. Keep the face sharp and fully lit enough to read.";
+  if (index === 1) return "Stands a half-step back, shoulders squared, gaze controlled. Small tension in the jaw. Keep the face sharp and fully lit enough to read.";
+  if (index === 2) return "Observant and composed. Remains beside the lead without drawing focus. Keep the face sharp when in frame.";
   return "Kept recognizable, and kept out of the center of the shot.";
 }
 
@@ -236,6 +253,7 @@ export function buildDramaKit(input: {
   highlight: string | null;
   characters: string[];
   places?: string[];
+  original?: boolean;
 }): DramaKit {
   const period = periodOf(input.year);
   const era = eraName(period);
@@ -255,17 +273,18 @@ export function buildDramaKit(input: {
   const periodLabel = era === "present-day" ? "present day" : `${era} period`;
   const locations = spots.map((spot, index) => (index === 0 ? `${spot}, ${times[index]}, ${periodLabel}` : `${spot}, ${times[index]}`));
 
+  const origin = input.original ? `titled ${input.title}. This story is original` : `inspired by ${input.title}`;
   const project = !lead
-    ? `Create a short ${era} ${tone} drama inspired by ${input.title}. Show a choice the camera can see. The emotional story should be clear even with the sound off.`
+    ? `Create a short ${era} ${tone} drama ${origin}. Show a choice the camera can see. The emotional story should be clear even with the sound off.`
     : !other
-      ? `Create a short ${era} ${tone} drama inspired by ${input.title}. Follow ${lead} through a choice the camera can see. The emotional story should be clear even with the sound off.`
+      ? `Create a short ${era} ${tone} drama ${origin}. Follow ${lead} through a choice the camera can see. The emotional story should be clear even with the sound off.`
       : kind === "horror"
-        ? `Create a short ${era} horror drama inspired by ${input.title}. Follow ${lead} from an ordinary room into a fear the camera can see. The emotional story should be clear even with the sound off.`
+        ? `Create a short ${era} horror drama ${origin}. Follow ${lead} from an ordinary room into a fear the camera can see. The emotional story should be clear even with the sound off.`
         : kind === "mystery"
-          ? `Create a short ${era} mystery drama inspired by ${input.title}. Follow ${lead} as a first reading of ${other} becomes something that has to be faced in person. The emotional story should be clear even with the sound off.`
+          ? `Create a short ${era} mystery drama ${origin}. Follow ${lead} as a first reading of ${other} becomes something that has to be faced in person. The emotional story should be clear even with the sound off.`
           : kind === "romance"
-            ? `Create a short ${era} romance drama inspired by ${input.title}. Follow ${lead} as a first impression of ${other} shifts from curiosity to distrust, then begins to soften. The emotional story should be clear even with the sound off.`
-            : `Create a short ${era} ${tone} drama inspired by ${input.title}. Follow ${lead} and ${other} from a first misreading to a last visible change. The emotional story should be clear even with the sound off.`;
+            ? `Create a short ${era} romance drama ${origin}. Follow ${lead} as a first impression of ${other} shifts from curiosity to distrust, then begins to soften. The emotional story should be clear even with the sound off.`
+            : `Create a short ${era} ${tone} drama ${origin}. Follow ${lead} and ${other} from a first misreading to a last visible change. The emotional story should be clear even with the sound off.`;
 
   const cast = roster.map((name, index) => ({
     name,
@@ -373,14 +392,14 @@ export function buildDramaKit(input: {
   const heldBack = unused.length ? ` Do not move the story to ${unused.slice(0, 6).join(", ")}.` : "";
   const modernBan = period === "now" || period === "late" ? "" : " No modern objects or modern hairstyles.";
   const fantasyBan = kind === "fantasy" ? "" : " No fantasy creatures or magical effects.";
-  const format = "Four clips, about 8 seconds each; approximately 32 seconds total. Generate each clip as a separate shot and edit them in order. Aspect ratio: 9:16 vertical for mobile, or 16:9 widescreen. One continuous shot per clip. Keep each clip in one location. Naturalistic drama, restrained performances, readable faces and gestures.";
-  const visual = `${era} setting, ${tone} drama. Muted blue, cream, sage, and warm brown palette. Soft natural light, shallow depth of field, subtle 35mm film texture, realistic skin and fabric, elegant but lived-in locations. Feeling is carried by glances, posture, and small changes in expression.${modernBan}${fantasyBan} No visible text, subtitles, captions, logos, watermarks, or title cards.`;
-  const continuity = `Use the same recognizable face, age, hair, and base costume for each character in every clip where they appear. Do not add or substitute characters. Change clothes only when a clip says the occasion has changed. ${stayed}${heldBack}`;
-  const thumbnailStyle = `Create polished cinematic key art for this ${tone} drama. Match the locked character designs, faces, hairstyles, costumes, muted palette, soft natural light, shallow focus, and subtle 35mm texture. Strong, readable expressions at a small size. Simple composition with clear separation between faces and background. No text, letters, captions, logos, or watermarks. Do not invent extra characters. A thumbnail may be a composed still, and it must look like the same production as the video.`;
+  const format = "Four clips, about 8 seconds each; approximately 32 seconds total. Generate each clip as a separate shot and edit them in order. Aspect ratio: 9:16 vertical for mobile, or 16:9 widescreen. One continuous shot per clip. Keep each clip in one location. Use the highest-quality video model available (prefer Veo when offered). Highest output quality. Photoreal cinema, not cartoon, not anime, not low-resolution. Naturalistic drama, restrained performances, readable faces and gestures.";
+  const visual = `Ultra high-quality photoreal ${era} ${tone} drama. Shot like a prestige short film on 35mm: anamorphic lens character, shallow depth of field, fine film grain, rich but muted blue, cream, sage, and warm brown palette. Soft motivated window light, gentle volumetric haze, accurate skin pores and fabric weave, lived-in locations with real dust and wood grain. Stable camera, premium color grade, no plastic skin, no warped hands, no extra fingers. Feeling is carried by glances, posture, and small changes in expression.${modernBan}${fantasyBan} No visible text, subtitles, captions, logos, watermarks, or title cards.`;
+  const continuity = `Lock the same recognizable face, age, hair, eye color, skin tone, and base costume for each character in every clip. Keep faces sharp, consistent, and high detail. Do not add or substitute characters. Change clothes only when a clip says the occasion has changed. ${stayed}${heldBack}`;
+  const thumbnailStyle = `Create ultra high-quality cinematic key art for this ${tone} drama. Match the locked character designs, faces, hairstyles, costumes, muted palette, soft natural light, shallow focus, and subtle 35mm texture. Photoreal skin and fabric. Strong, readable expressions at a small size. Simple composition with clear separation between faces and background. No text, letters, captions, logos, or watermarks. Do not invent extra characters. A thumbnail may be a composed still, and it must look like the same production as the video.`;
   const mainThumbnail = other
-    ? `Aspect ratio: make a 9:16 vertical version and a 16:9 widescreen version if available. ${lead} is in the foreground, face clearly visible, looking thoughtful and slightly wounded. ${other} stands behind at a respectful distance, partly turned toward ${lead} but looking guarded. They are in the softly blurred ${place.room} with warm window light. Expressive eyes, the locked costumes, uncluttered composition. Leave some quiet background space near the upper edge, but do not add text.`
-    : `Aspect ratio: make a 9:16 vertical version and a 16:9 widescreen version if available. ${lead || "The lead"} is in the foreground, face clearly visible, looking thoughtful. The softly blurred ${place.room} sits behind, with warm window light. Leave quiet space near the upper edge. Do not add text or extra people.`;
-  const edit = "Place clips in this order: 1, 2, 3, 4. Use gentle one-second dissolves between clips. Keep natural ambience underneath the whole film. Begin music late in clip 3 and let it resolve in clip 4. Aim for a finished duration of about 32 seconds, plus transitions if needed.";
+    ? `Aspect ratio: make a 9:16 vertical version and a 16:9 widescreen version if available. Ultra high-quality still. ${lead} is in the foreground, face sharply visible, looking thoughtful and slightly wounded. ${other} stands behind at a respectful distance, partly turned toward ${lead} but looking guarded. They are in the softly blurred ${place.room} with warm window light. Expressive eyes, the locked costumes, uncluttered composition. Leave some quiet background space near the upper edge, but do not add text.`
+    : `Aspect ratio: make a 9:16 vertical version and a 16:9 widescreen version if available. Ultra high-quality still. ${lead || "The lead"} is in the foreground, face sharply visible, looking thoughtful. The softly blurred ${place.room} sits behind, with warm window light. Leave quiet space near the upper edge. Do not add text or extra people.`;
+  const edit = "Place clips in this order: 1, 2, 3, 4. Use gentle one-second dissolves between clips. Keep natural ambience underneath the whole film. Begin music late in clip 3 and let it resolve in clip 4. Aim for a finished duration of about 32 seconds, plus transitions if needed. Export at the highest resolution the editor allows.";
 
   const pack = [
     `${input.title} — AI drama video package`.toUpperCase(),

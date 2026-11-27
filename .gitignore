@@ -4,6 +4,9 @@ out
 .DS_Store
 *.log
 next-env.d.ts
+*.tsbuildinfo
 .vercel
 .env
 .env*.local
+
+/generated/prisma

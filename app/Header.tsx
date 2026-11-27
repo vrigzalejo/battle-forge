@@ -1,13 +1,41 @@
-export function Header() {
+import { auth } from "@/auth";
+import { SettingsIcon, SignInIcon, UserPlusIcon } from "./icons";
+import { SignOutButton } from "./SignOutButton";
+
+export async function Header() {
+  const session = await auth();
+
   return (
     <header className="site-header">
       <a className="mark" href="/">
         <span className="mark-book" aria-hidden="true" />
         <span>
-          <span className="mark-kicker">Collections</span>
-          <span className="mark-name">Open Library Scripts</span>
+          <span className="mark-kicker">Original characters</span>
+          <span className="mark-name">Battle Forge</span>
         </span>
       </a>
+      <nav className="account-nav" aria-label="Account">
+        {session?.user ? (
+          <>
+            <a className="account-link account-link-icon" href="/settings">
+              <SettingsIcon />
+              Settings
+            </a>
+            <SignOutButton />
+          </>
+        ) : (
+          <>
+            <a className="account-link account-link-icon" href="/signin">
+              <SignInIcon />
+              Sign in
+            </a>
+            <a className="account-link account-primary account-link-icon" href="/register">
+              <UserPlusIcon />
+              Create account
+            </a>
+          </>
+        )}
+      </nav>
     </header>
   );
 }
