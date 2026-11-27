@@ -8,7 +8,7 @@ export async function Header() {
   return (
     <header className="site-header">
       <a className="mark" href="/">
-        <span className="mark-book" aria-hidden="true" />
+        <img className="mark-crest" src="/mark.svg" width={40} height={40} alt="" />
         <span>
           <span className="mark-kicker">Original characters</span>
           <span className="mark-name">Battle Forge</span>

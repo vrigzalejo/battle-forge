@@ -1,21 +1,21 @@
 services:
   db:
     image: postgres:16-alpine
-    container_name: kindling-db
+    container_name: battle-forge-db
     restart: unless-stopped
     ports:
       - "5432:5432"
     environment:
-      POSTGRES_USER: kindling
-      POSTGRES_PASSWORD: kindling
-      POSTGRES_DB: kindling
+      POSTGRES_USER: battle_forge
+      POSTGRES_PASSWORD: battle_forge
+      POSTGRES_DB: battle_forge
     volumes:
-      - kindling_pg:/var/lib/postgresql/data
+      - battle_forge_pg:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U kindling -d kindling"]
+      test: ["CMD-SHELL", "pg_isready -U battle_forge -d battle_forge"]
       interval: 5s
       timeout: 5s
       retries: 10
 
 volumes:
-  kindling_pg:
+  battle_forge_pg:

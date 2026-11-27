@@ -1,19 +1,13 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Mono, Sora, Syne } from "next/font/google";
+import { Figtree, IBM_Plex_Mono } from "next/font/google";
 import { Analytics } from "./Analytics";
 import { Header } from "./Header";
 import { Providers } from "./providers";
 import "./globals.css";
 
-const sans = Sora({
+const sans = Figtree({
   subsets: ["latin"],
   variable: "--font-sans-face",
-  display: "swap",
-});
-
-const display = Syne({
-  subsets: ["latin"],
-  variable: "--font-display-face",
   display: "swap",
 });
 
@@ -32,7 +26,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className={`${sans.variable} ${display.variable} ${mono.variable}`}>
+      <body className={`${sans.variable} ${mono.variable}`}>
         <Providers>
           <Header />
           {children}
