@@ -15,7 +15,7 @@ export function PublishOptimize() {
           <h3>Pick the strongest take</h3>
           <p>
             Keep the version where the first second already feels like a clash, both faces stay readable, costumes stay
-            locked, and the dual finisher hits hard with <strong>both fighters still standing</strong>. Delete soft
+            locked, and the ending freezes on <strong>one fighter’s signature poster pose</strong>. Delete soft
             openings and melted hands.
           </p>
         </li>
@@ -89,7 +89,7 @@ export function PublishOptimize() {
           channels — that is normal. Fix what you can while the video is still Private/Unlisted.
         </p>
         <p>
-          <strong>Quick check:</strong> hook in 1s · both faces clear · dual finisher · both still standing · 9:16 ·
+          <strong>Quick check:</strong> hook in 1s · both faces clear · single-fighter poster ending · 9:16 ·
           private preview · not made for kids · Place off · public once · “Who wins?” comment.
         </p>
       </div>

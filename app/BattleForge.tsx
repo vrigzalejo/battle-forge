@@ -47,22 +47,22 @@ const STYLES = [
 const DURATIONS = ["15 seconds", "30 seconds", "45 seconds", "60 seconds"] as const;
 
 const TONES = [
+  "All-out shonen war intensity — screaming auras, planet-shaking hits",
   "Mythic and dramatic",
   "All-out ferocious and relentless",
   "High-energy and spectacular",
   "Catastrophic and operatic",
   "Tense and tactical",
   "Emotional and bittersweet",
-  "Playful with comic timing",
 ] as const;
 
 const ENDINGS = [
-  "A last-second comeback that detonates the arena",
-  "A last-second dual surge that detonates the arena; both still standing",
-  "Both signature finishers collide; neither falls",
-  "A final surge that remakes the battlefield",
-  "Mirrored last strikes cancel out; both walk away iconic",
-  "A respectful draw after an all-or-nothing exchange",
+  "A last-second comeback that detonates the arena, then freeze on Fighter One's signature poster pose",
+  "A last-second comeback that detonates the arena, then freeze on Fighter Two's signature poster pose",
+  "A final surge remakes the battlefield, then hold on Fighter One alone in a heroic poster silhouette",
+  "A final surge remakes the battlefield, then hold on Fighter Two alone in a heroic poster silhouette",
+  "The clash detonates; cut to Fighter One's signature pose as the dust settles — one clear poster frame",
+  "The clash detonates; cut to Fighter Two's signature pose as the dust settles — one clear poster frame",
 ] as const;
 
 const GENDERS: Gender[] = ["female", "male"];
@@ -97,8 +97,8 @@ const DEFAULTS: ForgeState = {
   arena: "A floating bone-and-silk atelier tearing open above a crimson monsoon city",
   style: "Graphic novel motion-comic",
   duration: "30 seconds",
-  tone: "Mythic and dramatic",
-  ending: "A last-second comeback that detonates the arena",
+  tone: "All-out shonen war intensity — screaming auras, planet-shaking hits",
+  ending: "A last-second comeback that detonates the arena, then freeze on Fighter One's signature poster pose",
 };
 
 function buildPrompt(state: ForgeState) {
@@ -108,14 +108,17 @@ function buildPrompt(state: ForgeState) {
   const lookB = state.look2.trim();
   const powerA = state.power1.trim() || "a signature ability";
   const powerB = state.power2.trim() || "a signature ability";
+  const ending = state.ending
+    .replaceAll("Fighter One", a)
+    .replaceAll("Fighter Two", b);
 
-  return `Create an original ${state.duration} Hollywood-meets-anime cinematic battle sequence in the style of ${state.style}. Mood: ${state.tone}. Make it feel like a theatrical trailer fight crossed with premium anime sakuga: huge scale, emotional close-ups, and impossibly stylish motion.
+  return `Create an original ${state.duration} Hollywood-meets-anime cinematic battle sequence in the style of ${state.style}. Mood: ${state.tone}. Make it feel like a theatrical trailer fight crossed with premium anime sakuga at classic shonen climax intensity: screaming power auras, afterimage dashes, beam-clash pressure, cratered ground, wind blasting away from every hit, huge scale, emotional close-ups, and impossibly stylish motion. Push the energy like the most legendary anime war arcs — without copying any franchise characters, costumes, or named techniques.
 CHARACTERS (both original designs; do not resemble existing copyrighted characters, actors, or franchise costumes):
 • ${a}: ${lookA}. Ability: ${powerA}.
 • ${b}: ${lookB}. Ability: ${powerB}.
-SETTING: ${state.arena.trim()}. Treat the location like a Hollywood set piece and an anime battlefield at once — dramatic scale, beautiful destruction, readable geography.
-ACTION: Open with a widescreen establishing shot, then a charged anime-style stare-down with wind, sparks, and silent tension. ${a} launches first with a signature ability that fills the frame like a blockbuster VFX beat; ${b} counters with sharper anime timing and a stylish reversal. Escalate through five clear acts: opening clash, mid-air chase, environment used as a weapon, near-defeat close-up, final surge. Mix Hollywood camera language (crane, orbit, smash cut, IMAX-feeling wide) with anime fight grammar (speed lines energy, impact frames, dramatic stills, afterimage dashes). Keep both faces expressive and costumes locked. Finish with: ${state.ending}. End on a heroic final pose worthy of a poster.
-VISUAL DIRECTION: ${state.style}; Hollywood blockbuster cinematography blended with high-end anime aesthetics, hyper-appealing original character designs, bold silhouettes, cel-shaded accents or premium animated feature shading as fits the style, anamorphic lens flares, volumetric god rays, sakuga-level motion on key hits, rich color contrast, sparkling energy trails, detailed costumes and materials, emotional facial acting, crushing impact with elegant choreography, trailer-grade composition, consistent faces and outfits across shots. Spectacle over gore: exciting, stylish, non-graphic. No logos, existing character names, recognizable franchise designs, borrowed music, or text artifacts. Make it feel like opening weekend.`;
+SETTING: ${state.arena.trim()}. Treat the location like a Hollywood set piece and an anime battlefield at once — dramatic scale, beautiful destruction, readable geography. Terrain should shatter, lift, and crater under the force of the fight.
+ACTION: Open with a widescreen establishing shot, then a charged anime-style stare-down with wind, sparks, silent tension, and rising auras. ${a} launches first with a signature ability that fills the frame like a blockbuster VFX beat; ${b} counters with sharper anime timing and a stylish reversal. Escalate through five clear acts: opening clash, mid-air chase with afterimages, environment used as a weapon, near-defeat close-up with a desperate power surge, final surge into a colliding energy struggle that remakes the arena. Mix Hollywood camera language (crane, orbit, smash cut, IMAX-feeling wide) with hard shonen fight grammar (speed-line storms, impact frames, dramatic stills, afterimage dashes, aura flares, shockwave rings). Keep both faces expressive and costumes locked. Hits must feel world-breaking and breathless. Finish with: ${ending}. End on ONE fighter only in a signature heroic final pose worthy of a movie poster — a clean single-character freeze frame in the settling dust/debris, bold silhouette, face readable, costume locked, aura still flickering. Do not end on both fighters sharing the frame; pick the poster fighter from the finish and hold that one shot.
+VISUAL DIRECTION: ${state.style}; Hollywood blockbuster cinematography blended with high-end anime aesthetics, hyper-appealing original character designs, bold silhouettes, cel-shaded accents or premium animated feature shading as fits the style, anamorphic lens flares, volumetric god rays, sakuga-level motion on key hits, rich color contrast, sparkling energy trails, roaring auras, detailed costumes and materials, emotional facial acting, crushing impact with elegant choreography, trailer-grade composition, consistent faces and outfits across shots. Spectacle over gore: exciting, stylish, non-graphic. No logos, existing character names, recognizable franchise designs, borrowed music, or text artifacts. Make it feel like opening weekend — the fight that ends the season.`;
 }
 
 export function BattleForge() {
