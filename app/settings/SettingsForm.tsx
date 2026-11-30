@@ -1,9 +1,18 @@
 "use client";
 
 import { signOut } from "next-auth/react";
-import { type FormEvent, useState } from "react";
+import { type ChangeEvent, type FormEvent, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckIcon, LockIcon, MailIcon, TrashIcon, UserIcon } from "../icons";
+import {
+  CheckIcon,
+  DownloadIcon,
+  LoadIcon,
+  LockIcon,
+  MailIcon,
+  SaveIcon,
+  TrashIcon,
+  UserIcon,
+} from "../icons";
 
 type Account = {
   email: string;
@@ -12,6 +21,7 @@ type Account = {
 
 export function SettingsForm({ account }: { account: Account }) {
   const router = useRouter();
+  const importInputRef = useRef<HTMLInputElement>(null);
   const [name, setName] = useState(account.name ?? "");
   const [profileMessage, setProfileMessage] = useState<string | null>(null);
   const [profileError, setProfileError] = useState<string | null>(null);
@@ -20,6 +30,10 @@ export function SettingsForm({ account }: { account: Account }) {
   const [passwordMessage, setPasswordMessage] = useState<string | null>(null);
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [passwordBusy, setPasswordBusy] = useState(false);
+
+  const [dataMessage, setDataMessage] = useState<string | null>(null);
+  const [dataError, setDataError] = useState<string | null>(null);
+  const [dataBusy, setDataBusy] = useState<"export" | "import" | null>(null);
 
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -87,6 +101,75 @@ export function SettingsForm({ account }: { account: Account }) {
       setPasswordError("Could not change password.");
     } finally {
       setPasswordBusy(false);
+    }
+  }
+
+  async function onExportData() {
+    setDataError(null);
+    setDataMessage(null);
+    setDataBusy("export");
+    try {
+      const response = await fetch("/api/data/export");
+      if (!response.ok) {
+        const data = (await response.json().catch(() => null)) as { error?: string } | null;
+        setDataError(data?.error ?? "Could not export data.");
+        return;
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `battle-forge-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+      setDataMessage("Exported characters, matchups, and stories.");
+    } catch {
+      setDataError("Could not export data.");
+    } finally {
+      setDataBusy(null);
+    }
+  }
+
+  async function onImportFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    setDataError(null);
+    setDataMessage(null);
+    setDataBusy("import");
+    try {
+      const text = await file.text();
+      let body: unknown;
+      try {
+        body = JSON.parse(text) as unknown;
+      } catch {
+        setDataError("That file is not valid JSON.");
+        return;
+      }
+
+      const response = await fetch("/api/data/import", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = (await response.json()) as {
+        error?: string;
+        imported?: { characters: number; matchups: number; stories: number };
+      };
+      if (!response.ok) {
+        setDataError(data.error ?? "Could not import data.");
+        return;
+      }
+      const imported = data.imported ?? { characters: 0, matchups: 0, stories: 0 };
+      setDataMessage(
+        `Imported ${imported.characters} characters, ${imported.matchups} matchups, ${imported.stories} stories.`,
+      );
+      router.refresh();
+    } catch {
+      setDataError("Could not import data.");
+    } finally {
+      setDataBusy(null);
     }
   }
 
@@ -182,6 +265,46 @@ export function SettingsForm({ account }: { account: Account }) {
             {passwordMessage ? <p className="settings-note">{passwordMessage}</p> : null}
           </div>
         </form>
+
+        <div className="settings-block">
+          <p className="settings-block-label">
+            <SaveIcon />
+            Library backup
+          </p>
+          <p className="settings-help">
+            Export or import saved characters, matchups, and stories. Your email, name, and password are never
+            included.
+          </p>
+          <div className="settings-foot settings-foot-row">
+            <button
+              type="button"
+              className="copy-kit copy-kit-icon"
+              disabled={dataBusy !== null}
+              onClick={() => void onExportData()}
+            >
+              <DownloadIcon />
+              {dataBusy === "export" ? "Exporting…" : "Export JSON"}
+            </button>
+            <button
+              type="button"
+              className="copy-kit copy-kit-icon"
+              disabled={dataBusy !== null}
+              onClick={() => importInputRef.current?.click()}
+            >
+              <LoadIcon />
+              {dataBusy === "import" ? "Importing…" : "Import JSON"}
+            </button>
+            <input
+              ref={importInputRef}
+              className="visually-hidden"
+              type="file"
+              accept="application/json,.json"
+              onChange={(event) => void onImportFile(event)}
+            />
+          </div>
+          {dataError ? <p className="settings-note settings-note-error">{dataError}</p> : null}
+          {dataMessage ? <p className="settings-note">{dataMessage}</p> : null}
+        </div>
       </div>
 
       <footer className="settings-footer">
