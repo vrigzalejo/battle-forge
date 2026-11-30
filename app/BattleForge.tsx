@@ -1,20 +1,18 @@
 "use client";
 
 import { useSession } from "next-auth/react";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import {
-  listSavedCharacters,
-  removeCharacter,
-  saveCharacter,
-  type SavedCharacter,
-} from "@/lib/saved-characters";
-import {
-  listSavedMatchups,
-  removeMatchup,
-  saveMatchup,
-  type SavedMatchup,
-} from "@/lib/saved-matchups";
+  clearPendingCharacterLoad,
+  clearPendingMatchupLoad,
+  peekPendingCharacterLoad,
+  peekPendingMatchupLoad,
+  readForgeDraft,
+  saveForgeDraft,
+} from "@/lib/pending-load";
+import { getSavedCharacter, saveCharacter, type SavedCharacter } from "@/lib/saved-characters";
+import { getSavedMatchup, saveMatchup, type SavedMatchup } from "@/lib/saved-matchups";
 import { createSurpriseFighters, detectGender, type Gender } from "@/lib/forge-surprise";
 import { ChannelBranding } from "./ChannelBranding";
 import { ForgePublish } from "./ForgePublish";
@@ -29,7 +27,6 @@ import {
   SignInIcon,
   SparklesIcon,
   SwordsIcon,
-  TrashIcon,
   UserIcon,
 } from "./icons";
 
@@ -47,13 +44,14 @@ const STYLES = [
 const DURATIONS = ["15 seconds", "30 seconds", "45 seconds", "60 seconds"] as const;
 
 const TONES = [
-  "All-out shonen war intensity — screaming auras, planet-shaking hits",
+  "Dragon Ball–level energy war fused with Naruto-speed ninja combat — original moves only",
+  "Screaming auras, beam locks, and planet-shaking hits (DBZ/Super vibe) with clone feints and elemental bursts (Naruto vibe)",
+  "All-out shonen war intensity — power-up surges, afterimage dashes, world-breaking blows",
   "Mythic and dramatic",
   "All-out ferocious and relentless",
   "High-energy and spectacular",
   "Catastrophic and operatic",
   "Tense and tactical",
-  "Emotional and bittersweet",
 ] as const;
 
 const ENDINGS = [
@@ -95,9 +93,9 @@ const DEFAULTS: ForgeState = {
     "A male soft-spoken bone sculptor in lacquered ivory plates over black workwear, chalk-white buzzcut edged in gold fracture lines, a soft face under a cracked golden mask, armor seams glowing whenever a finisher charges",
   power2: "Grows living ivory constructs from impact points that lock opponents mid-strike",
   arena: "A floating bone-and-silk atelier tearing open above a crimson monsoon city",
-  style: "Graphic novel motion-comic",
+  style: "Original anime-inspired cinematic 2D",
   duration: "30 seconds",
-  tone: "All-out shonen war intensity — screaming auras, planet-shaking hits",
+  tone: "Dragon Ball–level energy war fused with Naruto-speed ninja combat — original moves only",
   ending: "A last-second comeback that detonates the arena, then freeze on Fighter One's signature poster pose",
 };
 
@@ -112,27 +110,32 @@ function buildPrompt(state: ForgeState) {
     .replaceAll("Fighter One", a)
     .replaceAll("Fighter Two", b);
 
-  return `Create an original ${state.duration} Hollywood-meets-anime cinematic battle sequence in the style of ${state.style}. Mood: ${state.tone}. Make it feel like a theatrical trailer fight crossed with premium anime sakuga at classic shonen climax intensity: screaming power auras, afterimage dashes, beam-clash pressure, cratered ground, wind blasting away from every hit, huge scale, emotional close-ups, and impossibly stylish motion. Push the energy like the most legendary anime war arcs — without copying any franchise characters, costumes, or named techniques.
-CHARACTERS (both original designs; do not resemble existing copyrighted characters, actors, or franchise costumes):
+  return `Create an original ${state.duration} Hollywood-meets-anime cinematic battle sequence in the style of ${state.style}. Mood: ${state.tone}.
+FIGHT DNA (match this intensity, invent original moves — do NOT copy franchise characters, costumes, logos, hand seals, named techniques, or recognizable designs from Dragon Ball, Naruto, or any other IP):
+• Dragon Ball Z / Super energy-war grammar: roaring multi-color power auras, flight dogfights, transformation-level surges, fist collisions that crater the ground, charged blast struggles / beam-pressure locks, shockwave rings that flatten the arena, screams of exertion, planet-shaking hits, sparkling ki trails.
+• Naruto-speed ninja grammar: blur-speed dashes, afterimage and clone-like feints, substitution reverses, taijutsu flurries, hand-flash technique casts (original seals only), elemental bursts, terrain traps, breathless close-quarters exchanges that suddenly go long-range.
+Fuse both languages in every act. Huge scale, emotional close-ups, premium sakuga motion. Theatrical trailer camera + shonen fight clarity.
+CHARACTERS (both original designs; do not resemble Goku, Vegeta, Naruto, Sasuke, or any copyrighted fighter, actor, or franchise costume):
 • ${a}: ${lookA}. Ability: ${powerA}.
 • ${b}: ${lookB}. Ability: ${powerB}.
-SETTING: ${state.arena.trim()}. Treat the location like a Hollywood set piece and an anime battlefield at once — dramatic scale, beautiful destruction, readable geography. Terrain should shatter, lift, and crater under the force of the fight.
-ACTION: Open with a widescreen establishing shot, then a charged anime-style stare-down with wind, sparks, silent tension, and rising auras. ${a} launches first with a signature ability that fills the frame like a blockbuster VFX beat; ${b} counters with sharper anime timing and a stylish reversal. Escalate through five clear acts: opening clash, mid-air chase with afterimages, environment used as a weapon, near-defeat close-up with a desperate power surge, final surge into a colliding energy struggle that remakes the arena. Mix Hollywood camera language (crane, orbit, smash cut, IMAX-feeling wide) with hard shonen fight grammar (speed-line storms, impact frames, dramatic stills, afterimage dashes, aura flares, shockwave rings). Keep both faces expressive and costumes locked. Hits must feel world-breaking and breathless. Finish with: ${ending}. End on ONE fighter only in a signature heroic final pose worthy of a movie poster — a clean single-character freeze frame in the settling dust/debris, bold silhouette, face readable, costume locked, aura still flickering. Do not end on both fighters sharing the frame; pick the poster fighter from the finish and hold that one shot.
-VISUAL DIRECTION: ${state.style}; Hollywood blockbuster cinematography blended with high-end anime aesthetics, hyper-appealing original character designs, bold silhouettes, cel-shaded accents or premium animated feature shading as fits the style, anamorphic lens flares, volumetric god rays, sakuga-level motion on key hits, rich color contrast, sparkling energy trails, roaring auras, detailed costumes and materials, emotional facial acting, crushing impact with elegant choreography, trailer-grade composition, consistent faces and outfits across shots. Spectacle over gore: exciting, stylish, non-graphic. No logos, existing character names, recognizable franchise designs, borrowed music, or text artifacts. Make it feel like opening weekend — the fight that ends the season.`;
+SETTING: ${state.arena.trim()}. Treat it like a Hollywood set piece and a shonen battlefield — dramatic scale, beautiful destruction, readable geography. Terrain should shatter, lift, crater, and get carved by speed trails and aura pressure.
+ACTION: Open with a widescreen establishing shot, then a charged stare-down: wind, sparks, silent tension, rising auras, afterimage feints — the calm before a DBZ-scale war and a Naruto-speed opening strike. ${a} launches first with a signature ability that fills the frame like a blockbuster VFX / ultimate technique beat; ${b} counters with sharper ninja timing and a stylish reversal. Escalate through five clear acts: (1) opening clash of raw aura power vs blinding speed, (2) mid-air chase with afterimages, clone-like misdirects, and flight clashes, (3) environment used as a weapon — elemental traps and cratering impacts, (4) near-defeat close-up with a desperate screaming power-up / aura surge, (5) final colliding energy struggle / ultimate technique clash that remakes the arena. Mix Hollywood camera language (crane, orbit, smash cut, IMAX-feeling wide) with fused fight grammar (speed-line storms, impact frames, dramatic stills, afterimage dashes, hand-flash casts, roaring auras, beam-pressure lock, shockwave rings). Keep both faces expressive and costumes locked. Hits must feel world-breaking and breathless. Finish with: ${ending}. End on ONE fighter only in a signature heroic final pose worthy of a movie poster — a clean single-character freeze frame in the settling dust/debris, bold silhouette, face readable, costume locked, aura still flickering. Do not end on both fighters sharing the frame; pick the poster fighter from the finish and hold that one shot.
+VISUAL DIRECTION: ${state.style}; Hollywood blockbuster cinematography blended with high-end shonen anime aesthetics (DBZ/Super energy spectacle + Naruto motion clarity), hyper-appealing original character designs, bold silhouettes, cel-shaded accents or premium animated feature shading as fits the style, anamorphic lens flares, volumetric god rays, sakuga-level motion on key hits, rich color contrast, sparkling energy trails, roaring auras, elemental particle bursts, detailed costumes and materials, emotional facial acting, crushing impact with elegant choreography, trailer-grade composition, consistent faces and outfits across shots. Spectacle over gore: exciting, stylish, non-graphic. No logos, existing character names, recognizable franchise designs, borrowed music, or text artifacts. Make it feel like the season-finale fight — opening weekend intensity.`;
 }
 
 export function BattleForge() {
   const { status } = useSession();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const authReady = status !== "loading";
   const signedIn = status === "authenticated";
 
-  const [state, setState] = useState<ForgeState>(DEFAULTS);
+  const [state, setState] = useState<ForgeState>(() => readForgeDraft() ?? DEFAULTS);
   const [result, setResult] = useState("");
   const [toast, setToast] = useState<string | null>(null);
-  const [saved, setSaved] = useState<SavedCharacter[]>([]);
-  const [matchups, setMatchups] = useState<SavedMatchup[]>([]);
-  const [busySlot, setBusySlot] = useState<"one" | "two" | "roster" | "matchup" | "matchups" | null>(null);
+  const [busySlot, setBusySlot] = useState<"one" | "two" | "matchup" | null>(null);
+  const [lastSavedCharacter, setLastSavedCharacter] = useState<SavedCharacter | null>(null);
+  const [lastSavedMatchup, setLastSavedMatchup] = useState<SavedMatchup | null>(null);
 
   function update<K extends keyof ForgeState>(key: K, value: ForgeState[K]) {
     setState((current) => ({ ...current, [key]: value }));
@@ -141,6 +144,10 @@ export function BattleForge() {
   function generate(next = state) {
     setResult(buildPrompt(next));
   }
+
+  useEffect(() => {
+    saveForgeDraft(state);
+  }, [state]);
 
   function surprise() {
     const next = {
@@ -177,90 +184,43 @@ export function BattleForge() {
     setToast(message);
   }
 
-  async function refreshSaved() {
-    if (!signedIn) {
-      setSaved([]);
-      setMatchups([]);
-      return;
-    }
-    try {
-      const [characters, savedMatchups] = await Promise.all([listSavedCharacters(), listSavedMatchups()]);
-      setSaved(characters);
-      setMatchups(savedMatchups);
-    } catch {
-      setSaved([]);
-      setMatchups([]);
-    }
-  }
-
-  async function saveSlot(slot: "one" | "two") {
-    if (!signedIn) {
-      router.push(`/signin?callbackUrl=${encodeURIComponent("/")}`);
-      return;
-    }
-
-    const input =
-      slot === "one"
-        ? { name: state.name1, look: state.look1, power: state.power1 }
-        : { name: state.name2, look: state.look2, power: state.power2 };
-
-    setBusySlot(slot);
-    try {
-      await saveCharacter(input);
-      await refreshSaved();
-      showToast(`Saved ${input.name.trim() || "character"}`);
-    } catch (error) {
-      showToast(error instanceof Error ? error.message : "Could not save character.");
-    } finally {
-      setBusySlot(null);
-    }
-  }
-
-  function loadCharacter(character: SavedCharacter, slot: "one" | "two") {
+  function applyCharacter(character: SavedCharacter, slot: "one" | "two") {
     const gender = detectGender(character.look);
-    const next =
-      slot === "one"
-        ? { ...state, name1: character.name, gender1: gender, look1: character.look, power1: character.power }
-        : { ...state, name2: character.name, gender2: gender, look2: character.look, power2: character.power };
-    setState(next);
-    generate(next);
-    showToast(`Loaded ${character.name} as Fighter ${slot === "one" ? "One" : "Two"}`);
+    setState((current) => {
+      const base = readForgeDraft() ?? current;
+      const next: ForgeState =
+        slot === "one"
+          ? {
+              ...base,
+              name1: character.name,
+              gender1: gender,
+              look1: character.look,
+              power1: character.power,
+              // Keep fighter two exactly as-is.
+              name2: base.name2,
+              gender2: base.gender2,
+              look2: base.look2,
+              power2: base.power2,
+            }
+          : {
+              ...base,
+              name2: character.name,
+              gender2: gender,
+              look2: character.look,
+              power2: character.power,
+              // Keep fighter one exactly as-is.
+              name1: base.name1,
+              gender1: base.gender1,
+              look1: base.look1,
+              power1: base.power1,
+            };
+      generate(next);
+      return next;
+    });
+    showToast(`Loaded ${character.name} as Fighter ${slot === "one" ? "One" : "Two"} only`);
   }
 
-  async function dropCharacter(id: string) {
-    if (!signedIn) return;
-    setBusySlot("roster");
-    try {
-      await removeCharacter(id);
-      await refreshSaved();
-      showToast("Character removed");
-    } catch {
-      showToast("Could not remove character.");
-    } finally {
-      setBusySlot(null);
-    }
-  }
-
-  async function saveCurrentMatchup() {
-    if (!signedIn) {
-      router.push(`/signin?callbackUrl=${encodeURIComponent("/")}`);
-      return;
-    }
-
-    setBusySlot("matchup");
-    try {
-      await saveMatchup(state);
-      await refreshSaved();
-      const label = `${state.name1.trim() || "Fighter One"} vs ${state.name2.trim() || "Fighter Two"}`;
-      showToast(`Saved ${label}`);
-    } catch (error) {
-      showToast(error instanceof Error ? error.message : "Could not save matchup.");
-    } finally {
-      setBusySlot(null);
-    }
-  }
-
-  function loadMatchup(matchup: SavedMatchup) {
+  function applyMatchup(matchup: SavedMatchup) {
     const next = {
       name1: matchup.name1,
       gender1: detectGender(matchup.look1),
@@ -281,35 +241,129 @@ export function BattleForge() {
     showToast(`Loaded ${matchup.name1} vs ${matchup.name2}`);
   }
 
-  async function dropMatchup(id: string) {
-    if (!signedIn) return;
-    setBusySlot("matchups");
+  async function saveSlot(slot: "one" | "two") {
+    if (!signedIn) {
+      router.push(`/signin?callbackUrl=${encodeURIComponent("/")}`);
+      return;
+    }
+
+    const input =
+      slot === "one"
+        ? { name: state.name1, look: state.look1, power: state.power1 }
+        : { name: state.name2, look: state.look2, power: state.power2 };
+
+    setBusySlot(slot);
     try {
-      await removeMatchup(id);
-      await refreshSaved();
-      showToast("Matchup removed");
-    } catch {
-      showToast("Could not remove matchup.");
+      const saved = await saveCharacter(input);
+      setLastSavedCharacter(saved);
+      showToast(`Saved ${saved.name}. Open Saved characters anytime to load it again.`);
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : "Could not save character.");
+    } finally {
+      setBusySlot(null);
+    }
+  }
+
+  async function saveCurrentMatchup() {
+    if (!signedIn) {
+      router.push(`/signin?callbackUrl=${encodeURIComponent("/")}`);
+      return;
+    }
+
+    setBusySlot("matchup");
+    try {
+      const saved = await saveMatchup(state);
+      setLastSavedMatchup(saved);
+      showToast(`Saved ${saved.name1} vs ${saved.name2}. Open Saved matchups anytime to load it again.`);
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : "Could not save matchup.");
     } finally {
       setBusySlot(null);
     }
   }
 
   useEffect(() => {
-    setResult(buildPrompt(DEFAULTS));
-  }, []);
-
-  useEffect(() => {
-    if (status === "loading") return;
-    void refreshSaved();
+    setResult(buildPrompt(state));
+    // Initial prompt from restored draft or defaults — run once on mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [status]);
+  }, []);
 
   useEffect(() => {
     if (!toast) return;
     const timer = window.setTimeout(() => setToast(null), 1600);
     return () => window.clearTimeout(timer);
   }, [toast]);
+
+  const appliedLoadKeyRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (status === "loading") return;
+
+    // Character intent must win over matchup intent — otherwise a stale matchup
+    // fill would overwrite both fighters when the user only meant to load one slot.
+    const pendingCharacter = peekPendingCharacterLoad();
+    const pendingMatchupId = pendingCharacter ? null : peekPendingMatchupLoad();
+    const characterId = pendingCharacter?.id || searchParams.get("character");
+    const matchupId = characterId ? null : pendingMatchupId || searchParams.get("matchup");
+    const slot = pendingCharacter?.slot || (searchParams.get("slot") === "two" ? "two" : "one");
+    const fromQuery = Boolean(searchParams.get("matchup") || searchParams.get("character"));
+    const loadKey = characterId
+      ? `character:${characterId}:${slot}`
+      : matchupId
+        ? `matchup:${matchupId}`
+        : null;
+
+    if (!loadKey || appliedLoadKeyRef.current === loadKey) return;
+
+    let cancelled = false;
+
+    async function applyLoad() {
+      try {
+        if (!signedIn) {
+          if (characterId) {
+            router.replace(
+              `/signin?callbackUrl=${encodeURIComponent(`/?character=${characterId}&slot=${slot}`)}`,
+            );
+          } else if (matchupId) {
+            router.replace(`/signin?callbackUrl=${encodeURIComponent(`/?matchup=${matchupId}`)}`);
+          }
+          return;
+        }
+
+        if (characterId) {
+          const character = await getSavedCharacter(characterId);
+          if (cancelled || !character) {
+            if (!cancelled) showToast("Could not load character.");
+            return;
+          }
+          appliedLoadKeyRef.current = loadKey;
+          clearPendingCharacterLoad();
+          clearPendingMatchupLoad();
+          applyCharacter(character, slot);
+        } else if (matchupId) {
+          const matchup = await getSavedMatchup(matchupId);
+          if (cancelled || !matchup) {
+            if (!cancelled) showToast("Could not load matchup.");
+            return;
+          }
+          appliedLoadKeyRef.current = loadKey;
+          clearPendingMatchupLoad();
+          clearPendingCharacterLoad();
+          applyMatchup(matchup);
+        }
+      } catch {
+        if (!cancelled) showToast("Could not load saved item.");
+      } finally {
+        if (!cancelled && fromQuery) router.replace("/", { scroll: false });
+      }
+    }
+
+    void applyLoad();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status, signedIn, searchParams]);
 
   return (
     <main className="wrap">
@@ -336,9 +390,22 @@ export function BattleForge() {
               <div className="fighter">
                 <h2>Fighter One</h2>
                 <label htmlFor="name1">NAME</label>
-                <input id="name1" value={state.name1} maxLength={40} onChange={(event) => update("name1", event.target.value)} />
+                <input
+                  id="name1"
+                  name="fighter-one-name"
+                  autoComplete="off"
+                  value={state.name1}
+                  maxLength={40}
+                  onChange={(event) => update("name1", event.target.value)}
+                />
                 <label htmlFor="gender1">GENDER</label>
-                <select id="gender1" value={state.gender1} onChange={(event) => update("gender1", event.target.value as Gender)}>
+                <select
+                  id="gender1"
+                  name="fighter-one-gender"
+                  autoComplete="off"
+                  value={state.gender1}
+                  onChange={(event) => update("gender1", event.target.value as Gender)}
+                >
                   {GENDERS.map((option) => (
                     <option key={option} value={option}>
                       {option}
@@ -346,9 +413,21 @@ export function BattleForge() {
                   ))}
                 </select>
                 <label htmlFor="look1">LOOK & SILHOUETTE</label>
-                <textarea id="look1" value={state.look1} onChange={(event) => update("look1", event.target.value)} />
+                <textarea
+                  id="look1"
+                  name="fighter-one-look"
+                  autoComplete="off"
+                  value={state.look1}
+                  onChange={(event) => update("look1", event.target.value)}
+                />
                 <label htmlFor="power1">SIGNATURE ABILITY</label>
-                <input id="power1" value={state.power1} onChange={(event) => update("power1", event.target.value)} />
+                <input
+                  id="power1"
+                  name="fighter-one-power"
+                  autoComplete="off"
+                  value={state.power1}
+                  onChange={(event) => update("power1", event.target.value)}
+                />
                 <button type="button" className="btn secondary btn-icon fighter-save" disabled={busySlot === "one" || !authReady} onClick={() => void saveSlot("one")}>
                   {signedIn ? <SaveIcon /> : <SignInIcon />}
                   {busySlot === "one" ? "Saving…" : !authReady ? "…" : signedIn ? "Save character" : "Sign in to save"}
@@ -357,9 +436,22 @@ export function BattleForge() {
               <div className="fighter">
                 <h2>Fighter Two</h2>
                 <label htmlFor="name2">NAME</label>
-                <input id="name2" value={state.name2} maxLength={40} onChange={(event) => update("name2", event.target.value)} />
+                <input
+                  id="name2"
+                  name="fighter-two-name"
+                  autoComplete="off"
+                  value={state.name2}
+                  maxLength={40}
+                  onChange={(event) => update("name2", event.target.value)}
+                />
                 <label htmlFor="gender2">GENDER</label>
-                <select id="gender2" value={state.gender2} onChange={(event) => update("gender2", event.target.value as Gender)}>
+                <select
+                  id="gender2"
+                  name="fighter-two-gender"
+                  autoComplete="off"
+                  value={state.gender2}
+                  onChange={(event) => update("gender2", event.target.value as Gender)}
+                >
                   {GENDERS.map((option) => (
                     <option key={option} value={option}>
                       {option}
@@ -367,9 +459,21 @@ export function BattleForge() {
                   ))}
                 </select>
                 <label htmlFor="look2">LOOK & SILHOUETTE</label>
-                <textarea id="look2" value={state.look2} onChange={(event) => update("look2", event.target.value)} />
+                <textarea
+                  id="look2"
+                  name="fighter-two-look"
+                  autoComplete="off"
+                  value={state.look2}
+                  onChange={(event) => update("look2", event.target.value)}
+                />
                 <label htmlFor="power2">SIGNATURE ABILITY</label>
-                <input id="power2" value={state.power2} onChange={(event) => update("power2", event.target.value)} />
+                <input
+                  id="power2"
+                  name="fighter-two-power"
+                  autoComplete="off"
+                  value={state.power2}
+                  onChange={(event) => update("power2", event.target.value)}
+                />
                 <button type="button" className="btn secondary btn-icon fighter-save" disabled={busySlot === "two" || !authReady} onClick={() => void saveSlot("two")}>
                   {signedIn ? <SaveIcon /> : <SignInIcon />}
                   {busySlot === "two" ? "Saving…" : !authReady ? "…" : signedIn ? "Save character" : "Sign in to save"}
@@ -438,79 +542,75 @@ export function BattleForge() {
           </div>
 
           {signedIn ? (
-            <>
-              <div className="card roster-card">
-                <div className="cardhead">03 / SAVED MATCHUPS</div>
-                {matchups.length === 0 ? (
-                  <p className="note">No saved matchups yet. Save the full fight setup to reopen it later.</p>
-                ) : (
-                  <ul className="roster">
-                    {matchups.map((matchup) => (
-                      <li key={matchup.id} className="roster-item">
-                        <div>
-                          <strong>
-                            {matchup.name1} vs {matchup.name2}
-                          </strong>
-                          <span>{matchup.arena}</span>
-                        </div>
-                        <div className="roster-actions">
-                          <button type="button" className="btn secondary btn-icon" onClick={() => loadMatchup(matchup)}>
-                            <LoadIcon />
-                            Load matchup
-                          </button>
-                          <button
-                            type="button"
-                            className="btn secondary btn-icon roster-remove"
-                            disabled={busySlot === "matchups"}
-                            onClick={() => void dropMatchup(matchup.id)}
-                          >
-                            <TrashIcon />
-                            Remove
-                          </button>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+            <div className="card roster-card library-links">
+              <div className="cardhead">03 / YOUR LIBRARY</div>
+              <p className="note">
+                After you save, open <strong>Saved characters</strong> or <strong>Saved matchups</strong>, then use{" "}
+                <strong>Use as One / Two</strong> or <strong>Load in forge</strong> to bring them back.
+              </p>
+              <div className="actions">
+                <a className="btn secondary btn-icon" href="/matchups">
+                  <SwordsIcon />
+                  Saved matchups
+                </a>
+                <a className="btn secondary btn-icon" href="/characters">
+                  <SaveIcon />
+                  Saved characters
+                </a>
               </div>
 
-              <div className="card roster-card">
-                <div className="cardhead">04 / SAVED CHARACTERS</div>
-                {saved.length === 0 ? (
-                  <p className="note">No saved characters yet. Save Fighter One or Two to build your roster.</p>
-                ) : (
-                  <ul className="roster">
-                    {saved.map((character) => (
-                      <li key={character.id} className="roster-item">
-                        <div>
-                          <strong>{character.name}</strong>
-                          <span>{character.power}</span>
-                        </div>
-                        <div className="roster-actions">
-                          <button type="button" className="btn secondary btn-icon" onClick={() => loadCharacter(character, "one")}>
-                            <UserIcon />
-                            Use as One
-                          </button>
-                          <button type="button" className="btn secondary btn-icon" onClick={() => loadCharacter(character, "two")}>
-                            <UserIcon />
-                            Use as Two
-                          </button>
-                          <button
-                            type="button"
-                            className="btn secondary btn-icon roster-remove"
-                            disabled={busySlot === "roster"}
-                            onClick={() => void dropCharacter(character.id)}
-                          >
-                            <TrashIcon />
-                            Remove
-                          </button>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </>
+              {lastSavedCharacter ? (
+                <div className="library-recent">
+                  <p className="library-recent-label">Just saved character</p>
+                  <strong>{lastSavedCharacter.name}</strong>
+                  <div className="roster-actions">
+                    <button
+                      type="button"
+                      className="btn secondary btn-icon"
+                      onClick={() => applyCharacter(lastSavedCharacter, "one")}
+                    >
+                      <UserIcon />
+                      Use as One
+                    </button>
+                    <button
+                      type="button"
+                      className="btn secondary btn-icon"
+                      onClick={() => applyCharacter(lastSavedCharacter, "two")}
+                    >
+                      <UserIcon />
+                      Use as Two
+                    </button>
+                    <a className="btn secondary btn-icon" href="/characters">
+                      <LoadIcon />
+                      Open roster
+                    </a>
+                  </div>
+                </div>
+              ) : null}
+
+              {lastSavedMatchup ? (
+                <div className="library-recent">
+                  <p className="library-recent-label">Just saved matchup</p>
+                  <strong>
+                    {lastSavedMatchup.name1} vs {lastSavedMatchup.name2}
+                  </strong>
+                  <div className="roster-actions">
+                    <button
+                      type="button"
+                      className="btn secondary btn-icon"
+                      onClick={() => applyMatchup(lastSavedMatchup)}
+                    >
+                      <LoadIcon />
+                      Load in forge
+                    </button>
+                    <a className="btn secondary btn-icon" href="/matchups">
+                      <SwordsIcon />
+                      Open matchups
+                    </a>
+                  </div>
+                </div>
+              ) : null}
+            </div>
           ) : null}
         </section>
 
@@ -539,7 +639,32 @@ export function BattleForge() {
         </section>
       </div>
 
-      <ForgeTutorial hasPrompt={Boolean(result.trim())} onCopyPrompt={() => void copyPrompt()} />
+      <ForgeTutorial
+        battle={state}
+        hasPrompt={Boolean(result.trim())}
+        onCopyPrompt={() => void copyPrompt()}
+        onCopied={showToast}
+        onBattleChange={(patch) => {
+          setState((current) => {
+            const next: ForgeState = {
+              ...current,
+              name1: patch.name1 ?? current.name1,
+              look1: patch.look1 ?? current.look1,
+              power1: patch.power1 ?? current.power1,
+              name2: patch.name2 ?? current.name2,
+              look2: patch.look2 ?? current.look2,
+              power2: patch.power2 ?? current.power2,
+              arena: patch.arena ?? current.arena,
+              style: patch.style ?? current.style,
+              duration: patch.duration ?? current.duration,
+              tone: patch.tone ?? current.tone,
+              ending: patch.ending ?? current.ending,
+            };
+            generate(next);
+            return next;
+          });
+        }}
+      />
 
       <PublishOptimize />
 

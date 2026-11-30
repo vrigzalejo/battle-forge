@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { pageResult, parsePagination, parseSearch } from "@/lib/pagination";
 import { requireUserId } from "@/lib/session";
 
 function readCharacter(body: unknown) {
@@ -10,25 +11,50 @@ function readCharacter(body: unknown) {
   return { name, look, power };
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   const userId = await requireUserId();
   if (!userId) {
     return NextResponse.json({ error: "Sign in to view saved characters." }, { status: 401 });
   }
 
-  const characters = await prisma.savedCharacter.findMany({
-    where: { userId },
-    orderBy: { savedAt: "desc" },
-  });
+  const url = new URL(request.url);
+  const { page, pageSize, skip } = parsePagination(url);
+  const q = parseSearch(url);
+  const where = {
+    userId,
+    ...(q
+      ? {
+          OR: [
+            { name: { contains: q, mode: "insensitive" as const } },
+            { look: { contains: q, mode: "insensitive" as const } },
+            { power: { contains: q, mode: "insensitive" as const } },
+          ],
+        }
+      : {}),
+  };
+  const [total, characters] = await Promise.all([
+    prisma.savedCharacter.count({ where }),
+    prisma.savedCharacter.findMany({
+      where,
+      orderBy: { savedAt: "desc" },
+      skip,
+      take: pageSize,
+    }),
+  ]);
 
   return NextResponse.json(
-    characters.map((character) => ({
-      id: character.id,
-      name: character.name,
-      look: character.look,
-      power: character.power,
-      savedAt: character.savedAt.getTime(),
-    })),
+    pageResult(
+      characters.map((character) => ({
+        id: character.id,
+        name: character.name,
+        look: character.look,
+        power: character.power,
+        savedAt: character.savedAt.getTime(),
+      })),
+      total,
+      page,
+      pageSize,
+    ),
   );
 }
 

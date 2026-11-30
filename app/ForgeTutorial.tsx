@@ -1,18 +1,62 @@
 "use client";
 
-import { useState } from "react";
-import { CopyIcon, ExternalLinkIcon } from "./icons";
+import { useMemo, useState } from "react";
+import {
+  buildLtxBeatPlan,
+  buildPortraitPrompt,
+  formatLtxBeatPack,
+  type LtxForgeInput,
+} from "@/lib/forge-ltx";
+import { CopyIcon, DownloadIcon, ExternalLinkIcon } from "./icons";
 
-type Path = "kling" | "flow";
+type Path = "kling" | "flow" | "ltx";
+type LtxRes = "720p" | "1080p";
 
 export function ForgeTutorial({
+  battle,
+  onBattleChange,
   onCopyPrompt,
+  onCopied,
   hasPrompt,
 }: {
+  battle: LtxForgeInput;
+  onBattleChange?: (patch: Partial<LtxForgeInput>) => void;
   onCopyPrompt: () => void;
+  onCopied?: (message: string) => void;
   hasPrompt: boolean;
 }) {
   const [path, setPath] = useState<Path>("kling");
+  const [ltxRes, setLtxRes] = useState<LtxRes>("720p");
+
+  const ltxPlan = useMemo(
+    () => buildLtxBeatPlan(battle, "rtx5070", ltxRes),
+    [battle, ltxRes],
+  );
+
+  function patchBattle<K extends keyof LtxForgeInput>(key: K, value: LtxForgeInput[K]) {
+    onBattleChange?.({ [key]: value });
+  }
+
+  async function copyText(label: string, text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      onCopied?.(label);
+    } catch {
+      onCopied?.("Could not copy");
+    }
+  }
+
+  function downloadBeatPack() {
+    const blob = new Blob([formatLtxBeatPack(ltxPlan)], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    const a = battle.name1.trim() || "fighter-one";
+    const b = battle.name2.trim() || "fighter-two";
+    link.download = `ltx-beats-${a}-vs-${b}.txt`.replace(/\s+/g, "-").toLowerCase();
+    link.click();
+    URL.revokeObjectURL(url);
+  }
 
   return (
     <section className="card guide-card" aria-labelledby="guide-title">
@@ -21,8 +65,10 @@ export function ForgeTutorial({
       </div>
 
       <p className="guide-lead">
-        Copy the prompt above, then follow one path. <strong>Kling</strong> is best for fights.{" "}
-        <strong>Google Flow</strong> is best for short, easy clips.
+        Pick a tool. Follow the short steps.{" "}
+        {path === "ltx"
+          ? "Copy prompts here, then generate in LTX Desktop on your RTX 5070 (Image to Video → Extend)."
+          : "Kling is strongest for fights. Flow is easiest for short cloud clips. LTX is free local video on your RTX 5070."}
       </p>
 
       <div className="guide-tabs" role="tablist" aria-label="Video tool">
@@ -33,7 +79,7 @@ export function ForgeTutorial({
           className={`guide-tab${path === "kling" ? " active" : ""}`}
           onClick={() => setPath("kling")}
         >
-          Kling · best for fights
+          Kling
         </button>
         <button
           type="button"
@@ -42,137 +88,418 @@ export function ForgeTutorial({
           className={`guide-tab${path === "flow" ? " active" : ""}`}
           onClick={() => setPath("flow")}
         >
-          Google Flow · easy short clips
+          Google Flow
         </button>
-      </div>
-
-      <div className="guide-actions">
-        <button type="button" className="btn primary btn-icon" onClick={onCopyPrompt} disabled={!hasPrompt}>
-          <CopyIcon />
-          Copy battle prompt
+        <button
+          type="button"
+          role="tab"
+          aria-selected={path === "ltx"}
+          className={`guide-tab${path === "ltx" ? " active" : ""}`}
+          onClick={() => setPath("ltx")}
+        >
+          LTX Desktop
         </button>
-        {path === "kling" ? (
-          <a className="btn secondary btn-icon" href="https://kling.ai" target="_blank" rel="noreferrer">
-            <ExternalLinkIcon />
-            Open Kling
-          </a>
-        ) : (
-          <a className="btn secondary btn-icon" href="https://flow.google.com/" target="_blank" rel="noreferrer">
-            <ExternalLinkIcon />
-            Open Google Flow
-          </a>
-        )}
       </div>
 
       {path === "kling" ? (
-        <ol className="guide-steps">
-          <li>
-            <h3>Start a video</h3>
-            <p>
-              In <a href="https://kling.ai" target="_blank" rel="noreferrer">Kling</a>, choose{" "}
-              <strong>Video</strong>. Prefer <strong>Kling 4.0</strong> when you can. Use 1080p for the final take, 720p
-              while drafting.
-            </p>
-          </li>
-          <li>
-            <h3>Paste the Battle Forge prompt</h3>
-            <p>
-              Click <strong>Copy battle prompt</strong>, paste it into Kling, then set the length closest to your clip
-              choice (15s, 30s, 45s, or 60s).
-            </p>
-          </li>
-          <li>
-            <h3>Lock the characters (optional but better)</h3>
-            <p>
-              If Kling lets you add image references, generate a still of each fighter first, then attach those images so
-              faces and costumes stay consistent.
-            </p>
-          </li>
-          <li>
-            <h3>Generate a few takes</h3>
-            <p>
-              Make 2–4 versions. Keep the take where both fighters stay distinct and the hits read clearly. Discard
-              melted limbs or swapped outfits.
-            </p>
-          </li>
-          <li>
-            <h3>If the long clip fails</h3>
-            <p>
-              Split the fight into three shorter generations: opening stare-down, mid exchange, and the charged finisher. Cut them together
-              later.
-            </p>
-          </li>
-          <li>
-            <h3>Export, then optimize</h3>
-            <p>
-              Download the best take. Next section walks you through Shorts packaging, private preview, and the first
-              Public publish before you use the posting kit.
-            </p>
-          </li>
-        </ol>
-      ) : (
-        <ol className="guide-steps">
-          <li>
-            <h3>Open Flow</h3>
-            <p>
-              Use Chrome or Edge, age 18+. Open{" "}
-              <a href="https://flow.google.com/" target="_blank" rel="noreferrer">
-                Google Flow
-              </a>{" "}
-              and start a project named after your battle.
-            </p>
-          </li>
-          <li>
-            <h3>Make face stills first</h3>
-            <p>
-              Switch to <strong>Image</strong>. Generate one clear portrait for Fighter One and one for Fighter Two from
-              their look lines. Download both.
-            </p>
-          </li>
-          <li>
-            <h3>Switch to Video</h3>
-            <p>
-              Choose the strongest video model available. Prefer <strong>Veo</strong> when offered. Use about{" "}
-              <strong>8 seconds</strong>, 9:16 for Shorts or 16:9 for wide YouTube, highest quality, one output.
-            </p>
-          </li>
-          <li>
-            <h3>Paste a shorter slice of the prompt</h3>
-            <p>
-              Flow works best in short shots. Copy the Battle Forge prompt, then generate three clips: the opening pause,
-              the middle exchange, and the finisher. Add the portraits as ingredients each time.
-            </p>
-          </li>
-          <li>
-            <h3>Keep faces consistent</h3>
-            <p>
-              After clip 1, save a clean frame of each face and reuse those frames as ingredients for clips 2 and 3.
-            </p>
-          </li>
-          <li>
-            <h3>Assemble in Scenebuilder</h3>
-            <p>
-              Open <strong>Scenebuilder</strong>, drop clips in order, trim the heads and tails, preview, then download
-              the scene. Use the next section to optimize before publishing, then the posting kit for titles and captions.
-            </p>
-          </li>
-        </ol>
-      )}
+        <>
+          <div className="guide-actions">
+            <button type="button" className="btn primary btn-icon" onClick={onCopyPrompt} disabled={!hasPrompt}>
+              <CopyIcon />
+              Copy battle prompt
+            </button>
+            <a className="btn secondary btn-icon" href="https://kling.ai" target="_blank" rel="noreferrer">
+              <ExternalLinkIcon />
+              Open Kling
+            </a>
+          </div>
 
-      <div className="guide-tips">
-        <p>
-          <strong>Credits tip · Kling:</strong> longer clips cost more. Draft at 720p, then spend credits on one clean
-          1080p take.
-        </p>
-        <p>
-          <strong>Credits tip · Flow:</strong> free accounts get a small daily credit allotment. Veo Lite uses fewer
-          credits than Quality. One request may spend credits for each output.
-        </p>
-        <p>
-          <strong>Always:</strong> original characters only. Do not ask the model for franchise fighters, actors, or
-          logoed costumes.
-        </p>
-      </div>
+          <ol className="guide-steps">
+            <li>
+              <h3>Open Kling → Video</h3>
+              <p>
+                Prefer <strong>Kling 4.0</strong>. Draft at 720p. Final take at 1080p.
+              </p>
+            </li>
+            <li>
+              <h3>Paste the prompt</h3>
+              <p>
+                Click <strong>Copy battle prompt</strong>. Paste into Kling. Set length to match your clip (
+                {battle.duration}).
+              </p>
+            </li>
+            <li>
+              <h3>Optional: lock faces</h3>
+              <p>Generate a still of each fighter. Attach those images if Kling supports references.</p>
+            </li>
+            <li>
+              <h3>Generate 2–4 takes</h3>
+              <p>Keep the clearest fight. If a long clip fails, make three short ones and cut them together.</p>
+            </li>
+            <li>
+              <h3>Download</h3>
+              <p>Save the best take. Use the next section to package and publish.</p>
+            </li>
+          </ol>
+
+          <div className="guide-tips">
+            <p>
+              <strong>Tip:</strong> Longer clips cost more credits. Draft short, then spend on one clean 1080p take.
+            </p>
+            <p>
+              <strong>Always:</strong> original characters only — no franchise fighters or logoed costumes.
+            </p>
+          </div>
+        </>
+      ) : path === "flow" ? (
+        <>
+          <div className="guide-actions">
+            <button type="button" className="btn primary btn-icon" onClick={onCopyPrompt} disabled={!hasPrompt}>
+              <CopyIcon />
+              Copy battle prompt
+            </button>
+            <a className="btn secondary btn-icon" href="https://flow.google.com/" target="_blank" rel="noreferrer">
+              <ExternalLinkIcon />
+              Open Google Flow
+            </a>
+          </div>
+
+          <ol className="guide-steps">
+            <li>
+              <h3>Open Flow</h3>
+              <p>
+                Chrome or Edge, age 18+. Start a project named after your battle at{" "}
+                <a href="https://flow.google.com/" target="_blank" rel="noreferrer">
+                  flow.google.com
+                </a>
+                .
+              </p>
+            </li>
+            <li>
+              <h3>Make two face stills</h3>
+              <p>
+                Switch to <strong>Image</strong>. One portrait per fighter. Download both.
+              </p>
+            </li>
+            <li>
+              <h3>Switch to Video</h3>
+              <p>
+                Prefer <strong>Veo</strong>. About <strong>8 seconds</strong> per clip. 9:16 for Shorts, 16:9 for wide.
+              </p>
+            </li>
+            <li>
+              <h3>Make three short clips</h3>
+              <p>Opening · mid fight · finisher. Add the portraits each time. Reuse clean face frames after clip 1.</p>
+            </li>
+            <li>
+              <h3>Assemble in Scenebuilder</h3>
+              <p>Drop clips in order, trim, download. Then use the next section to publish.</p>
+            </li>
+          </ol>
+
+          <div className="guide-tips">
+            <p>
+              <strong>Tip:</strong> Free accounts get a small daily credit allotment. Veo Lite uses fewer credits.
+            </p>
+            <p>
+              <strong>Always:</strong> original characters only — no franchise fighters or logoed costumes.
+            </p>
+          </div>
+        </>
+      ) : (
+        <>
+          <p className="ltx-why">
+            One workflow, two apps: <strong>Battle Forge</strong> writes the prompts · <strong>LTX Desktop</strong> on
+            your RTX 5070 turns them into video. For a <strong>{battle.duration}</strong> fight, start with a short
+            Image to Video opener (~{ltxPlan.beatSeconds}s), then use <strong>Extend</strong> to grow it toward ~
+            {ltxPlan.targetSeconds}s.
+          </p>
+
+          <div className="ltx-consistency">
+            <p className="ltx-plan-kicker">Match your LTX Desktop sidebar</p>
+            <h3>Image to Video → then Extend</h3>
+            <ol className="ltx-checklist ltx-checklist-numbered">
+              <li>
+                <strong>Lock looks</strong> in the cast panel below (same face/costume text in every beat).
+              </li>
+              <li>
+                <strong>Make portrait stills</strong> for each fighter (copy the still prompts below). Put those image
+                files on the PC.
+              </li>
+              <li>
+                In LTX sidebar → <strong>Image to Video</strong>: upload a still as the start frame, paste Beat 1 (motion
+                + fight action), set length ~{ltxPlan.beatSeconds}s, Generate. This locks who the fighters are.
+              </li>
+              <li>
+                Then open <strong>Extend</strong> (what you have open now): drop that clip into <strong>Video</strong>,
+                write a short continue prompt (e.g. next fight beat / camera move), keep negatives mild, Generate. Extend
+                continues the same people from the source video — better for consistency than a fresh text-to-video.
+              </li>
+              <li>
+                Repeat Extend for later beats, or generate Beat 2+ with Image to Video using a clean frame saved from the
+                last clip. Prefer <strong>Short</strong> context on 12 GB when Extend offers it.
+              </li>
+              <li>
+                If you see “NAG skipped while LTX API text encoding is active,” that only affects negative prompts —
+                generation still works. Optional: Settings → download the <strong>local text encoder</strong> if you want
+                negatives to apply.
+              </li>
+            </ol>
+            <div className="guide-actions ltx-plan-actions">
+              <button
+                type="button"
+                className="btn secondary btn-icon"
+                onClick={() =>
+                  void copyText(
+                    "Copied Fighter One portrait prompt",
+                    buildPortraitPrompt(battle.name1, battle.look1, battle.style),
+                  )
+                }
+              >
+                <CopyIcon />
+                Copy Fighter One still prompt
+              </button>
+              <button
+                type="button"
+                className="btn secondary btn-icon"
+                onClick={() =>
+                  void copyText(
+                    "Copied Fighter Two portrait prompt",
+                    buildPortraitPrompt(battle.name2, battle.look2, battle.style),
+                  )
+                }
+              >
+                <CopyIcon />
+                Copy Fighter Two still prompt
+              </button>
+            </div>
+          </div>
+
+          <div className="ltx-cast">
+            <div className="ltx-plan-head">
+              <div>
+                <p className="ltx-plan-kicker">Customize before you copy</p>
+                <h3>Characters, skills &amp; arena</h3>
+                <p className="note">
+                  Edit here and the beat prompts update instantly. Keep these looks frozen once you like the stills.
+                </p>
+              </div>
+              <a className="btn secondary btn-icon" href="#name1">
+                Jump to full designer
+              </a>
+            </div>
+
+            <div className="ltx-cast-grid">
+              <div className="ltx-cast-card">
+                <h4>Fighter One</h4>
+                <label htmlFor="ltx-name1">Name</label>
+                <input
+                  id="ltx-name1"
+                  value={battle.name1}
+                  maxLength={40}
+                  onChange={(event) => patchBattle("name1", event.target.value)}
+                />
+                <label htmlFor="ltx-look1">Look &amp; silhouette</label>
+                <textarea
+                  id="ltx-look1"
+                  rows={4}
+                  value={battle.look1}
+                  onChange={(event) => patchBattle("look1", event.target.value)}
+                />
+                <label htmlFor="ltx-power1">Signature ability</label>
+                <textarea
+                  id="ltx-power1"
+                  rows={2}
+                  value={battle.power1}
+                  onChange={(event) => patchBattle("power1", event.target.value)}
+                />
+              </div>
+
+              <div className="ltx-cast-card">
+                <h4>Fighter Two</h4>
+                <label htmlFor="ltx-name2">Name</label>
+                <input
+                  id="ltx-name2"
+                  value={battle.name2}
+                  maxLength={40}
+                  onChange={(event) => patchBattle("name2", event.target.value)}
+                />
+                <label htmlFor="ltx-look2">Look &amp; silhouette</label>
+                <textarea
+                  id="ltx-look2"
+                  rows={4}
+                  value={battle.look2}
+                  onChange={(event) => patchBattle("look2", event.target.value)}
+                />
+                <label htmlFor="ltx-power2">Signature ability</label>
+                <textarea
+                  id="ltx-power2"
+                  rows={2}
+                  value={battle.power2}
+                  onChange={(event) => patchBattle("power2", event.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="ltx-cast-arena">
+              <label htmlFor="ltx-arena">Arena / battlefield</label>
+              <textarea
+                id="ltx-arena"
+                rows={2}
+                value={battle.arena}
+                onChange={(event) => patchBattle("arena", event.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="ltx-plan">
+            <div className="ltx-plan-head">
+              <div>
+                <p className="ltx-plan-kicker">Step A · Copy from Battle Forge</p>
+                <h3>These {ltxPlan.beats.length} beat prompts</h3>
+                <p className="note">
+                  Do <strong>not</strong> paste the long prompt from section 02 into LTX. Use these beats instead.
+                  Each beat includes your cast, skills, and arena above.
+                </p>
+              </div>
+              <div className="ltx-res" role="group" aria-label="LTX resolution">
+                <button
+                  type="button"
+                  className={`guide-tab${ltxRes === "720p" ? " active" : ""}`}
+                  onClick={() => setLtxRes("720p")}
+                >
+                  720p · faster
+                </button>
+                <button
+                  type="button"
+                  className={`guide-tab${ltxRes === "1080p" ? " active" : ""}`}
+                  onClick={() => setLtxRes("1080p")}
+                >
+                  1080p · sharper
+                </button>
+              </div>
+            </div>
+
+            <div className="guide-actions ltx-plan-actions">
+              <button
+                type="button"
+                className="btn primary btn-icon"
+                onClick={() => void copyText("Copied all LTX beats", formatLtxBeatPack(ltxPlan))}
+              >
+                <CopyIcon />
+                Copy all beats
+              </button>
+              <button type="button" className="btn secondary btn-icon" onClick={downloadBeatPack}>
+                <DownloadIcon />
+                Download .txt
+              </button>
+            </div>
+
+            <p className="ltx-settings">
+              Desktop settings to match: <strong>{ltxPlan.settingsLine}</strong>
+            </p>
+
+            <ol className="ltx-beats">
+              {ltxPlan.beats.map((beat) => (
+                <li key={beat.index} className="ltx-beat">
+                  <div className="ltx-beat-top">
+                    <strong>
+                      Beat {beat.index}/{ltxPlan.beats.length} · {beat.title}
+                    </strong>
+                    <span>{beat.seconds}s in LTX</span>
+                  </div>
+                  <p>{beat.action}</p>
+                  <button
+                    type="button"
+                    className="btn secondary btn-icon"
+                    onClick={() => void copyText(`Copied beat ${beat.index}`, beat.prompt)}
+                  >
+                    <CopyIcon />
+                    Copy beat {beat.index}
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <ol className="guide-steps">
+            <li>
+              <p className="guide-where">Once</p>
+              <h3>Install LTX Desktop on the RTX 5070 PC</h3>
+              <ul className="ltx-checklist">
+                <li>
+                  Download{" "}
+                  <a href="https://github.com/Lightricks/LTX-Desktop/releases" target="_blank" rel="noreferrer">
+                    LTX-Desktop-Setup.exe
+                  </a>
+                </li>
+                <li>Sign in to Hugging Face and accept the model license</li>
+                <li>
+                  Download <strong>LTX-2.5 Fast</strong> (~160 GB free disk helps)
+                </li>
+                <li>
+                  Add a free{" "}
+                  <a href="https://console.ltx.io/" target="_blank" rel="noreferrer">
+                    LTX API key
+                  </a>{" "}
+                  in Settings → API Keys
+                </li>
+              </ul>
+            </li>
+            <li>
+              <p className="guide-where">Every fight</p>
+              <h3>Copy prompts → paste in LTX</h3>
+              <ul className="ltx-checklist">
+                <li>Copy all beats or download the .txt above</li>
+                <li>If needed, move the .txt to the PC (AirDrop, USB, shared folder)</li>
+                <li>Stills first (portrait prompts above)</li>
+                <li>
+                  LTX → <strong>Image to Video</strong> · still as start frame · Beat 1 · Generate
+                </li>
+                <li>
+                  Then <strong>Extend</strong> · drop that clip into Video · short continue prompt · Generate (repeat
+                  toward ~{ltxPlan.targetSeconds}s)
+                </li>
+              </ul>
+            </li>
+            <li>
+              <p className="guide-where">Finish</p>
+              <h3>Export</h3>
+              <ul className="ltx-checklist">
+                <li>Trim joins if you made separate clips · export ~{ltxPlan.targetSeconds}s</li>
+                <li>Use the next section for Shorts packaging</li>
+              </ul>
+            </li>
+          </ol>
+
+          <div className="guide-actions">
+            <a
+              className="btn secondary btn-icon"
+              href="https://github.com/Lightricks/LTX-Desktop/releases"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <ExternalLinkIcon />
+              Download LTX Desktop
+            </a>
+          </div>
+
+          <div className="guide-tips">
+            <p>
+              <strong>Consistency tip:</strong> Your screenshot’s <strong>Extend</strong> tool is ideal after a good
+              opener — it continues the same characters from the source clip. Start with <strong>Image to Video</strong>,
+              then Extend; plain Text to Video drifts more.
+            </p>
+            <p>
+              <strong>Remember:</strong> Battle Forge writes prompts; LTX Desktop renders. Use the beat pack — not the
+              long section 02 prompt.
+            </p>
+            <p>
+              <strong>Always:</strong> original characters only — no franchise fighters or logoed costumes.
+            </p>
+          </div>
+        </>
+      )}
     </section>
   );
 }

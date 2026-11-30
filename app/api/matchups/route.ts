@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { pageResult, parsePagination, parseSearch } from "@/lib/pagination";
 import { requireUserId } from "@/lib/session";
 
 function readMatchup(body: unknown) {
@@ -52,18 +53,40 @@ function serialize(matchup: {
   };
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   const userId = await requireUserId();
   if (!userId) {
     return NextResponse.json({ error: "Sign in to view saved matchups." }, { status: 401 });
   }
 
-  const matchups = await prisma.savedMatchup.findMany({
-    where: { userId },
-    orderBy: { savedAt: "desc" },
-  });
+  const url = new URL(request.url);
+  const { page, pageSize, skip } = parsePagination(url);
+  const q = parseSearch(url);
+  const where = {
+    userId,
+    ...(q
+      ? {
+          OR: [
+            { name1: { contains: q, mode: "insensitive" as const } },
+            { name2: { contains: q, mode: "insensitive" as const } },
+            { arena: { contains: q, mode: "insensitive" as const } },
+            { style: { contains: q, mode: "insensitive" as const } },
+            { tone: { contains: q, mode: "insensitive" as const } },
+          ],
+        }
+      : {}),
+  };
+  const [total, matchups] = await Promise.all([
+    prisma.savedMatchup.count({ where }),
+    prisma.savedMatchup.findMany({
+      where,
+      orderBy: { savedAt: "desc" },
+      skip,
+      take: pageSize,
+    }),
+  ]);
 
-  return NextResponse.json(matchups.map(serialize));
+  return NextResponse.json(pageResult(matchups.map(serialize), total, page, pageSize));
 }
 
 export async function POST(request: Request) {

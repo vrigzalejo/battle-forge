@@ -1,5 +1,5 @@
 import { auth } from "@/auth";
-import { SettingsIcon, SignInIcon, UserPlusIcon } from "./icons";
+import { SettingsIcon, SignInIcon, SwordsIcon, UserIcon, UserPlusIcon } from "./icons";
 import { SignOutButton } from "./SignOutButton";
 
 export async function Header() {
@@ -17,6 +17,14 @@ export async function Header() {
       <nav className="account-nav" aria-label="Account">
         {session?.user ? (
           <>
+            <a className="account-link account-link-icon" href="/matchups">
+              <SwordsIcon />
+              Matchups
+            </a>
+            <a className="account-link account-link-icon" href="/characters">
+              <UserIcon />
+              Characters
+            </a>
             <a className="account-link account-link-icon" href="/settings">
               <SettingsIcon />
               Settings
