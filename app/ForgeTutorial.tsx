@@ -7,25 +7,28 @@ import {
   formatLtxBeatPack,
   type LtxForgeInput,
 } from "@/lib/forge-ltx";
+import type { VideoTool } from "@/lib/video-tools";
 import { CopyIcon, DownloadIcon, ExternalLinkIcon } from "./icons";
 
-type Path = "kling" | "flow" | "ltx";
 type LtxRes = "720p" | "1080p";
 
 export function ForgeTutorial({
   battle,
+  path,
+  onPathChange,
   onBattleChange,
   onCopyPrompt,
   onCopied,
   hasPrompt,
 }: {
   battle: LtxForgeInput;
+  path: VideoTool;
+  onPathChange: (path: VideoTool) => void;
   onBattleChange?: (patch: Partial<LtxForgeInput>) => void;
   onCopyPrompt: () => void;
-  onCopied?: (message: string) => void;
+  onCopied: (message: string) => void;
   hasPrompt: boolean;
 }) {
-  const [path, setPath] = useState<Path>("kling");
   const [ltxRes, setLtxRes] = useState<LtxRes>("720p");
 
   const ltxPlan = useMemo(
@@ -68,7 +71,13 @@ export function ForgeTutorial({
         Pick a tool. Follow the short steps.{" "}
         {path === "ltx"
           ? "Copy prompts here, then generate in LTX Desktop on your RTX 5070 (Image to Video → Extend)."
-          : "Kling is strongest for fights. Flow is easiest for short cloud clips. LTX is free local video on your RTX 5070."}
+          : path === "comfy"
+            ? "Copy prompts here, then run Image to Video in ComfyUI on your RTX 5070 (Wan 2.2 · start frame → continue)."
+            : path === "flow"
+              ? "Google Flow: short Veo clips + Scenebuilder, then publish."
+              : path === "grok"
+                ? "Grok Imagine: stills → Video from the face-off → Extend / next beat."
+                : "Kling is strongest for fights. Paste the battle prompt, lock faces if you can, then generate."}
       </p>
 
       <div className="guide-tabs" role="tablist" aria-label="Video tool">
@@ -77,7 +86,7 @@ export function ForgeTutorial({
           role="tab"
           aria-selected={path === "kling"}
           className={`guide-tab${path === "kling" ? " active" : ""}`}
-          onClick={() => setPath("kling")}
+          onClick={() => onPathChange("kling")}
         >
           Kling
         </button>
@@ -86,18 +95,36 @@ export function ForgeTutorial({
           role="tab"
           aria-selected={path === "flow"}
           className={`guide-tab${path === "flow" ? " active" : ""}`}
-          onClick={() => setPath("flow")}
+          onClick={() => onPathChange("flow")}
         >
           Google Flow
         </button>
         <button
           type="button"
           role="tab"
+          aria-selected={path === "grok"}
+          className={`guide-tab${path === "grok" ? " active" : ""}`}
+          onClick={() => onPathChange("grok")}
+        >
+          Grok Imagine
+        </button>
+        <button
+          type="button"
+          role="tab"
           aria-selected={path === "ltx"}
           className={`guide-tab${path === "ltx" ? " active" : ""}`}
-          onClick={() => setPath("ltx")}
+          onClick={() => onPathChange("ltx")}
         >
           LTX Desktop
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={path === "comfy"}
+          className={`guide-tab${path === "comfy" ? " active" : ""}`}
+          onClick={() => onPathChange("comfy")}
+        >
+          ComfyUI
         </button>
       </div>
 
@@ -206,7 +233,182 @@ export function ForgeTutorial({
             </p>
           </div>
         </>
-      ) : (
+      ) : path === "grok" ? (
+        <>
+          <p className="ltx-why">
+            One workflow, two apps: <strong>Battle Forge</strong> writes the prompts · <strong>Grok Imagine</strong>{" "}
+            turns them into stills and video. For a <strong>{battle.duration}</strong> fight, start from a face-off
+            still (Image → Video), paste one beat at a time, then <strong>Extend</strong> or continue from a last frame
+            toward ~{ltxPlan.targetSeconds}s.
+          </p>
+
+          <div className="ltx-consistency">
+            <p className="ltx-plan-kicker">Match Grok Imagine</p>
+            <h3>Image stills → Video from first frame</h3>
+            <ol className="ltx-checklist">
+              <li>
+                Open{" "}
+                <a href="https://grok.com/imagine" target="_blank" rel="noreferrer">
+                  grok.com/imagine
+                </a>{" "}
+                (paid Grok / X plan for Imagine usage).
+              </li>
+              <li>
+                <strong>Image:</strong> generate a portrait of each fighter (still prompts below), then a combined
+                face-off. Multi-reference edit helps if Imagine offers it.
+              </li>
+              <li>
+                <strong>Video:</strong> use the face-off as the starting image / first frame. Paste Beat 1 as motion
+                only. Prefer ~6–10s, <strong>9:16</strong> for Shorts.
+              </li>
+              <li>
+                Continue with <strong>Extend</strong> when available, or start the next beat from a clean last frame.
+                Avoid long text-only video if faces drift.
+              </li>
+            </ol>
+            <div className="guide-actions ltx-plan-actions">
+              <button
+                type="button"
+                className="btn secondary btn-icon"
+                onClick={() =>
+                  void copyText(
+                    "Copied Fighter One portrait prompt",
+                    buildPortraitPrompt(battle.name1, battle.look1, battle.style),
+                  )
+                }
+              >
+                <CopyIcon />
+                Copy Fighter One still prompt
+              </button>
+              <button
+                type="button"
+                className="btn secondary btn-icon"
+                onClick={() =>
+                  void copyText(
+                    "Copied Fighter Two portrait prompt",
+                    buildPortraitPrompt(battle.name2, battle.look2, battle.style),
+                  )
+                }
+              >
+                <CopyIcon />
+                Copy Fighter Two still prompt
+              </button>
+            </div>
+          </div>
+
+          <div className="ltx-plan">
+            <div className="ltx-plan-head">
+              <div>
+                <p className="ltx-plan-kicker">Step A · Copy from Battle Forge</p>
+                <h3>These {ltxPlan.beats.length} beat prompts</h3>
+                <p className="note">
+                  Use these beats in Grok Video — not the giant section 02 prompt. One beat per clip keeps motion and
+                  faces clearer.
+                </p>
+              </div>
+            </div>
+
+            <div className="guide-actions ltx-plan-actions">
+              <button
+                type="button"
+                className="btn primary btn-icon"
+                onClick={() => void copyText("Copied all local beats", formatLtxBeatPack(ltxPlan))}
+              >
+                <CopyIcon />
+                Copy all beats
+              </button>
+              <button type="button" className="btn secondary btn-icon" onClick={downloadBeatPack}>
+                <DownloadIcon />
+                Download .txt
+              </button>
+              <button type="button" className="btn secondary btn-icon" onClick={onCopyPrompt} disabled={!hasPrompt}>
+                <CopyIcon />
+                Copy full battle prompt
+              </button>
+            </div>
+
+            <p className="ltx-settings">
+              Grok starting point:{" "}
+              <strong>Imagine Image → face-off → Imagine Video · ~6–10s · 9:16 · Extend / next frame</strong>
+            </p>
+
+            <ol className="ltx-beats">
+              {ltxPlan.beats.map((beat) => (
+                <li key={beat.index} className="ltx-beat">
+                  <div className="ltx-beat-top">
+                    <strong>
+                      Beat {beat.index}/{ltxPlan.beats.length} · {beat.title}
+                    </strong>
+                    <span>~6–10s in Grok</span>
+                  </div>
+                  <p>{beat.action}</p>
+                  <button
+                    type="button"
+                    className="btn secondary btn-icon"
+                    onClick={() => void copyText(`Copied beat ${beat.index}`, beat.prompt)}
+                  >
+                    <CopyIcon />
+                    Copy beat {beat.index}
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <ol className="guide-steps">
+            <li>
+              <p className="guide-where">Once</p>
+              <h3>Open Grok Imagine</h3>
+              <ul className="ltx-checklist">
+                <li>
+                  Sign in at{" "}
+                  <a href="https://grok.com/imagine" target="_blank" rel="noreferrer">
+                    grok.com/imagine
+                  </a>
+                </li>
+                <li>Confirm Imagine usage in Settings → Usage (weekly limits reset)</li>
+              </ul>
+            </li>
+            <li>
+              <p className="guide-where">Every fight</p>
+              <h3>Stills → Video → continue</h3>
+              <ul className="ltx-checklist">
+                <li>Copy still prompts · make portraits · combine face-off</li>
+                <li>Start Video from that face-off · paste Beat 1 · Generate</li>
+                <li>Extend or last-frame the next beats toward ~{ltxPlan.targetSeconds}s</li>
+              </ul>
+            </li>
+            <li>
+              <p className="guide-where">Finish</p>
+              <h3>Download and intercut</h3>
+              <ul className="ltx-checklist">
+                <li>Save clips in beat order</li>
+                <li>Use the next section for Shorts packaging</li>
+              </ul>
+            </li>
+          </ol>
+
+          <div className="guide-actions">
+            <a className="btn secondary btn-icon" href="https://grok.com/imagine" target="_blank" rel="noreferrer">
+              <ExternalLinkIcon />
+              Open Grok Imagine
+            </a>
+          </div>
+
+          <div className="guide-tips">
+            <p>
+              <strong>Consistency tip:</strong> Always start Video from a locked still. Text-only Imagine video drifts
+              more on faces and costumes.
+            </p>
+            <p>
+              <strong>Watermark:</strong> Grok marks Imagine outputs — plan for that in thumbnails and edits.
+            </p>
+            <p>
+              <strong>Always:</strong> original characters only — no franchise fighters or logoed costumes.
+            </p>
+          </div>
+        </>
+      ) : path === "ltx" ? (
         <>
           <p className="ltx-why">
             One workflow, two apps: <strong>Battle Forge</strong> writes the prompts · <strong>LTX Desktop</strong> on
@@ -493,6 +695,208 @@ export function ForgeTutorial({
             <p>
               <strong>Remember:</strong> Battle Forge writes prompts; LTX Desktop renders. Use the beat pack — not the
               long section 02 prompt.
+            </p>
+            <p>
+              <strong>Always:</strong> original characters only — no franchise fighters or logoed costumes.
+            </p>
+          </div>
+        </>
+      ) : (
+        <>
+          <p className="ltx-why">
+            One workflow, two apps: <strong>Battle Forge</strong> writes the prompts · <strong>ComfyUI</strong> on your
+            RTX 5070 (12 GB) turns them into video. Use a Wan 2.2 <strong>Image to Video</strong> template, load a
+            face-off as the start frame, paste one beat at a time, then continue from the last frame toward ~
+            {ltxPlan.targetSeconds}s.
+          </p>
+
+          <div className="ltx-consistency">
+            <p className="ltx-plan-kicker">Match ComfyUI templates</p>
+            <h3>Image to Video → then continue from last frame</h3>
+            <ol className="ltx-checklist">
+              <li>
+                <strong>Lock looks</strong> with the still prompts below. Combine both fighters into one face-off image.
+              </li>
+              <li>
+                In ComfyUI: <strong>Workflow → Browse Templates → Video</strong> · search{" "}
+                <strong>image to video</strong>. On 12 GB start with <strong>Wan 2.2 TI2V 5B</strong> (lighter). Step up
+                to <strong>Wan 2.2 14B I2V</strong> (fp8) only if VRAM allows at a lower size.
+              </li>
+              <li>
+                Connect / upload the face-off into <strong>start_image</strong> (Load Image → Wan Image to Video node).
+                Paste Beat 1 as the motion prompt. First clips ~4–5s (e.g. 81–121 frames @ 16–24 fps).
+              </li>
+              <li>
+                For Beat 2+: save a clean last frame from the previous clip and use it as the next{" "}
+                <strong>start_image</strong> (Comfy’s version of Extend). Optional: First-Last Frame templates if you
+                want a planned end pose.
+              </li>
+              <li>
+                Prefer 9:16 (~704×1280) for Shorts or 16:9 (~1280×704). Drop resolution before length if you hit VRAM
+                limits.
+              </li>
+            </ol>
+            <div className="guide-actions ltx-plan-actions">
+              <button
+                type="button"
+                className="btn secondary btn-icon"
+                onClick={() =>
+                  void copyText(
+                    "Copied Fighter One portrait prompt",
+                    buildPortraitPrompt(battle.name1, battle.look1, battle.style),
+                  )
+                }
+              >
+                <CopyIcon />
+                Copy Fighter One still prompt
+              </button>
+              <button
+                type="button"
+                className="btn secondary btn-icon"
+                onClick={() =>
+                  void copyText(
+                    "Copied Fighter Two portrait prompt",
+                    buildPortraitPrompt(battle.name2, battle.look2, battle.style),
+                  )
+                }
+              >
+                <CopyIcon />
+                Copy Fighter Two still prompt
+              </button>
+            </div>
+          </div>
+
+          <div className="ltx-plan">
+            <div className="ltx-plan-head">
+              <div>
+                <p className="ltx-plan-kicker">Step A · Copy from Battle Forge</p>
+                <h3>These {ltxPlan.beats.length} beat prompts</h3>
+                <p className="note">
+                  Same beat pack as LTX. Do <strong>not</strong> paste the long section 02 prompt into ComfyUI — one
+                  beat per run. In Comfy, aim ~5s per clip even if a beat lists ~{ltxPlan.beatSeconds}s; stitch / continue
+                  to reach ~{ltxPlan.targetSeconds}s.
+                </p>
+              </div>
+            </div>
+
+            <div className="guide-actions ltx-plan-actions">
+              <button
+                type="button"
+                className="btn primary btn-icon"
+                onClick={() => void copyText("Copied all local beats", formatLtxBeatPack(ltxPlan))}
+              >
+                <CopyIcon />
+                Copy all beats
+              </button>
+              <button type="button" className="btn secondary btn-icon" onClick={downloadBeatPack}>
+                <DownloadIcon />
+                Download .txt
+              </button>
+            </div>
+
+            <p className="ltx-settings">
+              Comfy starting point:{" "}
+              <strong>
+                Wan 2.2 I2V · face-off start_image · ~5s / run · 9:16 or 16:9 · continue via last frame
+              </strong>
+            </p>
+
+            <ol className="ltx-beats">
+              {ltxPlan.beats.map((beat) => (
+                <li key={beat.index} className="ltx-beat">
+                  <div className="ltx-beat-top">
+                    <strong>
+                      Beat {beat.index}/{ltxPlan.beats.length} · {beat.title}
+                    </strong>
+                    <span>~5s in Comfy</span>
+                  </div>
+                  <p>{beat.action}</p>
+                  <button
+                    type="button"
+                    className="btn secondary btn-icon"
+                    onClick={() => void copyText(`Copied beat ${beat.index}`, beat.prompt)}
+                  >
+                    <CopyIcon />
+                    Copy beat {beat.index}
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <ol className="guide-steps">
+            <li>
+              <p className="guide-where">Once</p>
+              <h3>Install ComfyUI on the RTX 5070 PC</h3>
+              <ul className="ltx-checklist">
+                <li>
+                  Install{" "}
+                  <a href="https://github.com/comfyanonymous/ComfyUI" target="_blank" rel="noreferrer">
+                    ComfyUI
+                  </a>{" "}
+                  (Windows portable or desktop build is fine)
+                </li>
+                <li>
+                  Open <strong>Workflow → Browse Templates → Video</strong> and load an Image to Video graph
+                </li>
+                <li>Let Comfy download missing Wan 2.2 models (or place them in the folders it lists)</li>
+                <li>
+                  Read the official Wan guide:{" "}
+                  <a href="https://docs.comfy.org/tutorials/video/wan/wan2_2" target="_blank" rel="noreferrer">
+                    docs.comfy.org · Wan 2.2
+                  </a>
+                </li>
+              </ul>
+            </li>
+            <li>
+              <p className="guide-where">Every fight</p>
+              <h3>Copy prompts → run in Comfy</h3>
+              <ul className="ltx-checklist">
+                <li>Copy beats or download the .txt above</li>
+                <li>Stills → combined face-off → Load Image / start_image</li>
+                <li>Paste Beat 1 · short length · Queue Prompt</li>
+                <li>Export last frame → next start_image · paste next beat · repeat</li>
+              </ul>
+            </li>
+            <li>
+              <p className="guide-where">Finish</p>
+              <h3>Stitch and cut</h3>
+              <ul className="ltx-checklist">
+                <li>Join clips in beat order · export ~{ltxPlan.targetSeconds}s</li>
+                <li>Use the next section for Shorts packaging</li>
+              </ul>
+            </li>
+          </ol>
+
+          <div className="guide-actions">
+            <a
+              className="btn secondary btn-icon"
+              href="https://github.com/comfyanonymous/ComfyUI"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <ExternalLinkIcon />
+              Open ComfyUI repo
+            </a>
+            <a
+              className="btn secondary btn-icon"
+              href="https://docs.comfy.org/tutorials/video/wan/wan2_2"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <ExternalLinkIcon />
+              Wan 2.2 docs
+            </a>
+          </div>
+
+          <div className="guide-tips">
+            <p>
+              <strong>Consistency tip:</strong> Always I2V from a locked start frame. Text-only video drifts faces.
+              Continuing from the previous last frame is how you “Extend” in ComfyUI.
+            </p>
+            <p>
+              <strong>VRAM tip:</strong> On a 12 GB 5070, shrink resolution before you add frames. 5B TI2V is the safe
+              default; 14B needs fp8 and smaller latents.
             </p>
             <p>
               <strong>Always:</strong> original characters only — no franchise fighters or logoed costumes.

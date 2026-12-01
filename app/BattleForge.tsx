@@ -13,6 +13,7 @@ import {
 } from "@/lib/pending-load";
 import { getSavedCharacter, saveCharacter, type SavedCharacter } from "@/lib/saved-characters";
 import { getSavedMatchup, saveMatchup, type SavedMatchup } from "@/lib/saved-matchups";
+import type { VideoTool } from "@/lib/video-tools";
 import { createSurpriseFighters, detectGender, type Gender } from "@/lib/forge-surprise";
 import { ChannelBranding } from "./ChannelBranding";
 import { ForgePublish } from "./ForgePublish";
@@ -133,6 +134,7 @@ export function BattleForge() {
   const [state, setState] = useState<ForgeState>(() => readForgeDraft() ?? DEFAULTS);
   const [result, setResult] = useState("");
   const [toast, setToast] = useState<string | null>(null);
+  const [videoTool, setVideoTool] = useState<VideoTool>("kling");
   const [busySlot, setBusySlot] = useState<"one" | "two" | "matchup" | null>(null);
   const [lastSavedCharacter, setLastSavedCharacter] = useState<SavedCharacter | null>(null);
   const [lastSavedMatchup, setLastSavedMatchup] = useState<SavedMatchup | null>(null);
@@ -641,6 +643,8 @@ export function BattleForge() {
 
       <ForgeTutorial
         battle={state}
+        path={videoTool}
+        onPathChange={setVideoTool}
         hasPrompt={Boolean(result.trim())}
         onCopyPrompt={() => void copyPrompt()}
         onCopied={showToast}
