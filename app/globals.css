@@ -556,6 +556,59 @@ textarea {
   margin-top: 18px;
 }
 
+.film-logline {
+  margin: 0 0 16px;
+  max-width: 46rem;
+  color: var(--white);
+  line-height: 1.55;
+}
+
+.film-acts {
+  display: grid;
+  gap: 10px;
+}
+
+.film-act {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #121217;
+}
+
+.film-act summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+
+.film-act summary::-webkit-details-marker {
+  display: none;
+}
+
+.film-act summary span:last-child {
+  font: 12px var(--font-mono);
+  font-weight: 400;
+  color: var(--cyan);
+  letter-spacing: 0.04em;
+}
+
+.film-act-body {
+  padding: 0 16px 16px;
+}
+
+.film-act-body > p {
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+
+.ltx-beat p.film-line {
+  color: var(--white);
+  font-style: italic;
+}
+
 .guide-lead {
   margin: 0 0 18px;
   color: var(--muted);
@@ -649,6 +702,76 @@ textarea {
 .guide-steps a {
   color: var(--cyan);
   text-underline-offset: 3px;
+}
+
+.step-figure {
+  margin: 12px 0;
+}
+
+.step-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #0e0e12;
+}
+
+.step-figure.portrait img {
+  width: min(220px, 100%);
+}
+
+.step-figure figcaption {
+  margin-top: 6px;
+  font: 11px var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.guide-steps .step-done {
+  margin: 10px 0 0;
+  color: var(--white);
+  font-size: 14px;
+}
+
+.guide-steps .guide-actions {
+  margin-top: 12px;
+}
+
+.step-tools {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.step-tools li {
+  display: grid;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  counter-increment: none;
+}
+
+.step-tools li::before {
+  content: none;
+}
+
+.step-tools a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--cyan);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.step-tools span {
+  color: var(--muted);
+  font-size: 14px;
 }
 
 .guide-steps strong {
@@ -826,6 +949,28 @@ textarea {
 
 .guide-steps .ltx-checklist {
   margin-top: 8px;
+}
+
+.guide-steps .ltx-checklist li {
+  padding: 0 0 0 16px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  counter-increment: none;
+}
+
+.guide-steps .ltx-checklist li::before {
+  content: "•";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font: 14px var(--font-mono);
+  letter-spacing: 0;
+  color: var(--cyan);
+}
+
+.guide-steps .ltx-consistency {
+  margin-top: 12px;
 }
 
 .ltx-machine-arrow {

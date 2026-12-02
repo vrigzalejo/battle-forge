@@ -2,7 +2,7 @@
 
 import { useSession } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   clearPendingCharacterLoad,
   clearPendingMatchupLoad,
@@ -14,8 +14,12 @@ import {
 import { getSavedCharacter, saveCharacter, type SavedCharacter } from "@/lib/saved-characters";
 import { getSavedMatchup, saveMatchup, type SavedMatchup } from "@/lib/saved-matchups";
 import type { VideoTool } from "@/lib/video-tools";
+import { buildBattleFilm, DEFAULT_STORY, rollStory, suggestStory, type FilmMinutes } from "@/lib/battle-film";
+import { ANIME_CAST, asAnimeStyle } from "@/lib/forge-ltx";
 import { createSurpriseFighters, detectGender, type Gender } from "@/lib/forge-surprise";
 import { ChannelBranding } from "./ChannelBranding";
+import { CharacterVideoGuide } from "./CharacterVideoGuide";
+import { FilmBoard } from "./FilmBoard";
 import { ForgePublish } from "./ForgePublish";
 import { ForgeTutorial } from "./ForgeTutorial";
 import { PublishOptimize } from "./PublishOptimize";
@@ -36,7 +40,7 @@ const STYLES = [
   "Original anime-inspired cinematic 2D",
   "High-end theatrical 3D animated feature",
   "Stylized 3D animated feature",
-  "Grounded live-action superhero look",
+  "Anime superhero feature look",
   "Graphic novel motion-comic",
   "Painterly fantasy animation",
   "Retro hand-drawn cel animation",
@@ -80,6 +84,13 @@ type ForgeState = {
   duration: string;
   tone: string;
   ending: string;
+  filmMinutes: FilmMinutes;
+  premise: string;
+  bond: string;
+  want1: string;
+  want2: string;
+  turn: string;
+  lastLine: string;
 };
 
 const DEFAULTS: ForgeState = {
@@ -98,7 +109,24 @@ const DEFAULTS: ForgeState = {
   duration: "30 seconds",
   tone: "Dragon Ball–level energy war fused with Naruto-speed ninja combat — original moves only",
   ending: "A last-second comeback that detonates the arena, then freeze on Fighter One's signature poster pose",
+  filmMinutes: 2,
+  ...DEFAULT_STORY,
 };
+
+function withStory(draft: ForgeState): ForgeState {
+  const story = suggestStory(draft);
+  const keep = (value: string, fallback: string) => (value.trim() ? value : fallback);
+  return {
+    ...draft,
+    style: asAnimeStyle(draft.style),
+    premise: keep(draft.premise, story.premise),
+    bond: keep(draft.bond, story.bond),
+    want1: keep(draft.want1, story.want1),
+    want2: keep(draft.want2, story.want2),
+    turn: keep(draft.turn, story.turn),
+    lastLine: keep(draft.lastLine, story.lastLine),
+  };
+}
 
 function buildPrompt(state: ForgeState) {
   const a = state.name1.trim() || "Fighter One";
@@ -111,17 +139,19 @@ function buildPrompt(state: ForgeState) {
     .replaceAll("Fighter One", a)
     .replaceAll("Fighter Two", b);
 
-  return `Create an original ${state.duration} Hollywood-meets-anime cinematic battle sequence in the style of ${state.style}. Mood: ${state.tone}.
+  const style = asAnimeStyle(state.style);
+  return `Create an original ${state.duration} anime battle sequence in the style of ${style}. Mood: ${state.tone}.
+${ANIME_CAST}
 FIGHT DNA (match this intensity, invent original moves — do NOT copy franchise characters, costumes, logos, hand seals, named techniques, or recognizable designs from Dragon Ball, Naruto, or any other IP):
 • Dragon Ball Z / Super energy-war grammar: roaring multi-color power auras, flight dogfights, transformation-level surges, fist collisions that crater the ground, charged blast struggles / beam-pressure locks, shockwave rings that flatten the arena, screams of exertion, planet-shaking hits, sparkling ki trails.
 • Naruto-speed ninja grammar: blur-speed dashes, afterimage and clone-like feints, substitution reverses, taijutsu flurries, hand-flash technique casts (original seals only), elemental bursts, terrain traps, breathless close-quarters exchanges that suddenly go long-range.
 Fuse both languages in every act. Huge scale, emotional close-ups, premium sakuga motion. Theatrical trailer camera + shonen fight clarity.
-CHARACTERS (both original designs; do not resemble Goku, Vegeta, Naruto, Sasuke, or any copyrighted fighter, actor, or franchise costume):
+CHARACTERS (anime designs only; do not resemble Goku, Vegeta, Naruto, Sasuke, or any copyrighted fighter, actor, or franchise costume):
 • ${a}: ${lookA}. Ability: ${powerA}.
 • ${b}: ${lookB}. Ability: ${powerB}.
 SETTING: ${state.arena.trim()}. Treat it like a Hollywood set piece and a shonen battlefield — dramatic scale, beautiful destruction, readable geography. Terrain should shatter, lift, crater, and get carved by speed trails and aura pressure.
 ACTION: Open with a widescreen establishing shot, then a charged stare-down: wind, sparks, silent tension, rising auras, afterimage feints — the calm before a DBZ-scale war and a Naruto-speed opening strike. ${a} launches first with a signature ability that fills the frame like a blockbuster VFX / ultimate technique beat; ${b} counters with sharper ninja timing and a stylish reversal. Escalate through five clear acts: (1) opening clash of raw aura power vs blinding speed, (2) mid-air chase with afterimages, clone-like misdirects, and flight clashes, (3) environment used as a weapon — elemental traps and cratering impacts, (4) near-defeat close-up with a desperate screaming power-up / aura surge, (5) final colliding energy struggle / ultimate technique clash that remakes the arena. Mix Hollywood camera language (crane, orbit, smash cut, IMAX-feeling wide) with fused fight grammar (speed-line storms, impact frames, dramatic stills, afterimage dashes, hand-flash casts, roaring auras, beam-pressure lock, shockwave rings). Keep both faces expressive and costumes locked. Hits must feel world-breaking and breathless. Finish with: ${ending}. End on ONE fighter only in a signature heroic final pose worthy of a movie poster — a clean single-character freeze frame in the settling dust/debris, bold silhouette, face readable, costume locked, aura still flickering. Do not end on both fighters sharing the frame; pick the poster fighter from the finish and hold that one shot.
-VISUAL DIRECTION: ${state.style}; Hollywood blockbuster cinematography blended with high-end shonen anime aesthetics (DBZ/Super energy spectacle + Naruto motion clarity), hyper-appealing original character designs, bold silhouettes, cel-shaded accents or premium animated feature shading as fits the style, anamorphic lens flares, volumetric god rays, sakuga-level motion on key hits, rich color contrast, sparkling energy trails, roaring auras, elemental particle bursts, detailed costumes and materials, emotional facial acting, crushing impact with elegant choreography, trailer-grade composition, consistent faces and outfits across shots. Spectacle over gore: exciting, stylish, non-graphic. No logos, existing character names, recognizable franchise designs, borrowed music, or text artifacts. Make it feel like the season-finale fight — opening weekend intensity.`;
+VISUAL DIRECTION: ${style}. ${ANIME_CAST} High-end shonen anime cinematography, hyper-appealing original character designs, bold silhouettes, cel shading or anime-feature shading, sakuga-level motion on key hits, rich color contrast, sparkling energy trails, roaring auras, elemental particle bursts, detailed costumes, expressive anime faces, crushing impact with elegant choreography, trailer-grade composition, consistent faces and outfits across shots. Spectacle over gore: exciting, stylish, non-graphic. No logos, existing character names, recognizable franchise designs, borrowed music, or text artifacts. Make it feel like the season-finale fight.`;
 }
 
 export function BattleForge() {
@@ -131,13 +161,14 @@ export function BattleForge() {
   const authReady = status !== "loading";
   const signedIn = status === "authenticated";
 
-  const [state, setState] = useState<ForgeState>(() => readForgeDraft() ?? DEFAULTS);
+  const [state, setState] = useState<ForgeState>(() => withStory(readForgeDraft() ?? DEFAULTS));
   const [result, setResult] = useState("");
   const [toast, setToast] = useState<string | null>(null);
   const [videoTool, setVideoTool] = useState<VideoTool>("kling");
   const [busySlot, setBusySlot] = useState<"one" | "two" | "matchup" | null>(null);
   const [lastSavedCharacter, setLastSavedCharacter] = useState<SavedCharacter | null>(null);
   const [lastSavedMatchup, setLastSavedMatchup] = useState<SavedMatchup | null>(null);
+  const film = useMemo(() => buildBattleFilm(state), [state]);
 
   function update<K extends keyof ForgeState>(key: K, value: ForgeState[K]) {
     setState((current) => ({ ...current, [key]: value }));
@@ -152,15 +183,22 @@ export function BattleForge() {
   }, [state]);
 
   function surprise() {
+    const fighters = createSurpriseFighters();
     const next = {
       ...state,
-      ...createSurpriseFighters(),
+      ...fighters,
       style: STYLES[Math.floor(Math.random() * STYLES.length)],
       tone: TONES[Math.floor(Math.random() * TONES.length)],
       ending: ENDINGS[Math.floor(Math.random() * ENDINGS.length)],
+      ...rollStory(fighters),
     };
     setState(next);
     generate(next);
+  }
+
+  function rewriteStory() {
+    setState((current) => ({ ...current, ...rollStory(current, current.premise) }));
+    showToast("New story");
   }
 
   async function copyPrompt() {
@@ -223,23 +261,26 @@ export function BattleForge() {
   }
 
   function applyMatchup(matchup: SavedMatchup) {
-    const next = {
-      name1: matchup.name1,
-      gender1: detectGender(matchup.look1),
-      look1: matchup.look1,
-      power1: matchup.power1,
-      name2: matchup.name2,
-      gender2: detectGender(matchup.look2),
-      look2: matchup.look2,
-      power2: matchup.power2,
-      arena: matchup.arena,
-      style: matchup.style,
-      duration: matchup.duration,
-      tone: matchup.tone,
-      ending: matchup.ending,
-    };
-    setState(next);
-    generate(next);
+    setState((current) => {
+      const next: ForgeState = {
+        ...current,
+        name1: matchup.name1,
+        gender1: detectGender(matchup.look1),
+        look1: matchup.look1,
+        power1: matchup.power1,
+        name2: matchup.name2,
+        gender2: detectGender(matchup.look2),
+        look2: matchup.look2,
+        power2: matchup.power2,
+        arena: matchup.arena,
+        style: matchup.style,
+        duration: matchup.duration,
+        tone: matchup.tone,
+        ending: matchup.ending,
+      };
+      generate(next);
+      return next;
+    });
     showToast(`Loaded ${matchup.name1} vs ${matchup.name2}`);
   }
 
@@ -380,8 +421,8 @@ export function BattleForge() {
         worth <span>watching.</span>
       </h1>
       <p className="intro">
-        Build two original fighters, pick the arena and mood, then generate a ready-to-use video prompt for your AI
-        filmmaking tool. Sign in to keep your characters and matchups.
+        Build two original fighters, give them a reason to fight, then generate a film of spoken clips up to 10
+        minutes. Sign in to keep your characters and matchups.
       </p>
 
       <div className="layout">
@@ -520,6 +561,42 @@ export function BattleForge() {
                   ))}
                 </select>
               </div>
+              <div className="full">
+                <label htmlFor="filmMinutes">FILM LENGTH</label>
+                <select
+                  id="filmMinutes"
+                  value={state.filmMinutes}
+                  onChange={(event) => update("filmMinutes", Number(event.target.value) as FilmMinutes)}
+                >
+                  <option value={2}>2 minutes · 8 clips</option>
+                  <option value={5}>5 minutes · 20 clips</option>
+                  <option value={10}>10 minutes · 40 clips</option>
+                </select>
+              </div>
+              <div className="full">
+                <label htmlFor="premise">WHY THEY FIGHT</label>
+                <textarea id="premise" rows={2} value={state.premise} onChange={(event) => update("premise", event.target.value)} />
+              </div>
+              <div className="full">
+                <label htmlFor="bond">WHAT THEY WERE TO EACH OTHER</label>
+                <textarea id="bond" rows={2} value={state.bond} onChange={(event) => update("bond", event.target.value)} />
+              </div>
+              <div className="full">
+                <label htmlFor="want1">WHAT {state.name1.trim() || "FIGHTER ONE"} WANTS SAID</label>
+                <input id="want1" value={state.want1} onChange={(event) => update("want1", event.target.value)} />
+              </div>
+              <div className="full">
+                <label htmlFor="want2">WHAT {state.name2.trim() || "FIGHTER TWO"} WANTS SAID</label>
+                <input id="want2" value={state.want2} onChange={(event) => update("want2", event.target.value)} />
+              </div>
+              <div className="full">
+                <label htmlFor="turn">THE TURN</label>
+                <textarea id="turn" rows={2} value={state.turn} onChange={(event) => update("turn", event.target.value)} />
+              </div>
+              <div className="full">
+                <label htmlFor="lastLine">LAST LINE</label>
+                <input id="lastLine" value={state.lastLine} onChange={(event) => update("lastLine", event.target.value)} />
+              </div>
             </div>
 
             <div className="actions">
@@ -530,6 +607,10 @@ export function BattleForge() {
               <button type="button" className="btn secondary btn-icon" onClick={surprise}>
                 <ShuffleIcon />
                 Surprise me
+              </button>
+              <button type="button" className="btn secondary btn-icon" onClick={rewriteStory}>
+                <ShuffleIcon />
+                Rewrite story
               </button>
               <button
                 type="button"
@@ -633,13 +714,16 @@ export function BattleForge() {
               </button>
             </div>
             <p className="note">
-              Tip: Generate this as several short shots if your video tool struggles with long clips. Add dialogue or
-              sound design in a separate pass.
+              This box is the short single prompt. The story film below splits the same fight into 15-second clips with
+              dialogue. Generate the character stills, then paste one clip at a time.
             </p>
           </div>
           <div className="foot">BUILT FOR NEW WORLDS · NOT FRANCHISE CHARACTERS</div>
         </section>
       </div>
+
+      <FilmBoard film={film} onCopied={showToast} />
+      <CharacterVideoGuide battle={state} onCopied={showToast} />
 
       <ForgeTutorial
         battle={state}

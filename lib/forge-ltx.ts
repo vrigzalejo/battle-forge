@@ -132,6 +132,18 @@ function pickSeeds(count: number): BeatSeed[] {
   return BEAT_SEEDS;
 }
 
+export const ANIME_CAST =
+  "Draw every person as an anime character, never a real human. Stylized anime face, large expressive eyes, clean linework, simplified skin with no pores and no photographic texture. Not live-action, not photoreal, not an actor.";
+
+export const IDENTITY_LOCK =
+  "Exact same face, hair color, costume details, and silhouette as the reference stills. No redesign.";
+
+export function asAnimeStyle(style: string) {
+  const value = style.trim();
+  if (!value || /live-action|photoreal|real human/i.test(value)) return "Original anime-inspired cinematic 2D";
+  return value;
+}
+
 function sharedHeader(input: LtxForgeInput, seconds: number, beatLabel: string) {
   const a = nameOr(input.name1, "Fighter One");
   const b = nameOr(input.name2, "Fighter Two");
@@ -140,23 +152,58 @@ function sharedHeader(input: LtxForgeInput, seconds: number, beatLabel: string) 
   const powerA = input.power1.trim() || "a signature ability";
   const powerB = input.power2.trim() || "a signature ability";
 
-  return `Create an original ${seconds}-second Hollywood-meets-anime cinematic battle beat (${beatLabel}) in the style of ${input.style}. Mood: ${input.tone}.
+  const style = asAnimeStyle(input.style);
+  return `Create an original ${seconds}-second anime battle beat (${beatLabel}) in the style of ${style}. Mood: ${input.tone}.
+${ANIME_CAST}
 FIGHT DNA (intensity only — invent original moves; do NOT copy Dragon Ball / Naruto characters, costumes, logos, hand seals, or named techniques): Dragon Ball Z/Super energy-war grammar (roaring auras, flight clashes, beam-pressure locks, shockwave rings, transformation surges) fused with Naruto-speed ninja grammar (afterimage dashes, clone-like feints, substitution reverses, taijutsu flurries, elemental bursts, hand-flash original casts). Huge scale, emotional close-ups, premium sakuga.
-CHARACTERS (original designs only; do not resemble franchise fighters — lock identity from the reference stills / first frames if provided):
+CHARACTERS (anime designs only; do not resemble franchise fighters — lock identity from the reference stills / first frames if provided):
 • ${a}: ${lookA}. Ability: ${powerA}. Face, hair, costume, silhouette, and colors must stay identical to the reference still of ${a}.
 • ${b}: ${lookB}. Ability: ${powerB}. Face, hair, costume, silhouette, and colors must stay identical to the reference still of ${b}.
 SETTING: ${input.arena.trim()}. Shonen battlefield scale — terrain shatters, craters, and gets carved by speed trails and aura pressure.
-CONTINUITY: Same two fighters as every other beat in this fight. Do not redesign faces or outfits. Prefer image-to-video / first-frame conditioning from the locked stills. Spectacle over gore. No logos, franchise designs, or text artifacts.`;
+CONTINUITY: Same two fighters as every other beat in this fight. ${IDENTITY_LOCK} Prefer image-to-video from the previous clip's last frame, with the locked stills attached as references. Spectacle over gore. No logos, franchise designs, or text artifacts.`;
 }
 
 export function buildPortraitPrompt(name: string, look: string, style: string) {
   const fighter = name.trim() || "Fighter";
   const appearance = look.trim() || "an original fighter with a bold silhouette";
-  return `Create a single clear character portrait still of ${fighter} for AI video reference. ${appearance}. Style: ${style}. Front three-quarter view, face fully readable, costume locked, bold silhouette, clean background, no text, no logos, no other characters. This still will be reused as the identity lock / first-frame reference across multiple battle clips.`;
+  return `Create a single anime character portrait of ${fighter} for AI video reference. ${ANIME_CAST} ${appearance}. Style: ${asAnimeStyle(style)}. Front three-quarter view, face fully readable, costume locked, bold silhouette, clean background, no text, no logos, no other characters. This still will be reused as the identity lock / first-frame reference across multiple battle clips.`;
+}
+
+const POSE_STILLS = [
+  "Close-up of the face, eyes and hair fully readable",
+  "Three-quarter view, head and torso",
+  "Full body in a mid-action stance, costume fully visible",
+] as const;
+
+export function buildPoseSheet(name: string, look: string, style: string) {
+  const fighter = name.trim() || "Fighter";
+  const appearance = look.trim() || "an original fighter with a bold silhouette";
+  const locked = asAnimeStyle(style);
+  return POSE_STILLS.map(
+    (pose, index) =>
+      `Pose ${index + 1} — ${pose}. Same character as the attached portrait of ${fighter}. ${IDENTITY_LOCK} ${ANIME_CAST} ${appearance}. Style: ${locked}. No text, no logos, no other characters.`,
+  ).join("\n\n");
+}
+
+export function buildFaceoffPrompt(input: {
+  name1: string;
+  look1: string;
+  name2: string;
+  look2: string;
+  arena: string;
+  style: string;
+}) {
+  const a = input.name1.trim() || "Fighter One";
+  const b = input.name2.trim() || "Fighter Two";
+  const lookA = input.look1.trim() || "an original fighter with a bold silhouette";
+  const lookB = input.look2.trim() || "an original fighter with a bold silhouette";
+  const arena = input.arena.trim() || "an original battlefield";
+  const style = asAnimeStyle(input.style);
+  return `<ref_image_0> is ${a}: ${lookA}. <ref_image_1> is ${b}: ${lookB}. Both stand facing each other in ${arena}, about to fight, auras just starting, the arena still intact. ${a}'s face, hair, and costume match <ref_image_0>. ${b}'s face, hair, and costume match <ref_image_1>. ${ANIME_CAST} Style: ${style}. Both faces fully readable, bold silhouettes. No text, no logos, no extra people.`;
 }
 
 function sharedFooter(style: string) {
-  return `VISUAL DIRECTION: ${style}; Hollywood blockbuster cinematography blended with high-end shonen anime aesthetics (DBZ/Super energy spectacle + Naruto motion clarity), bold silhouettes, sakuga-level motion on key hits, roaring auras, elemental bursts, trailer-grade composition, consistent faces and outfits.`;
+  return `VISUAL DIRECTION: ${asAnimeStyle(style)}. ${ANIME_CAST} High-end shonen anime cinematography, bold silhouettes, sakuga-level motion on key hits, roaring auras, elemental bursts, trailer-grade composition, consistent anime faces and outfits.`;
 }
 
 export function buildLtxBeatPlan(
