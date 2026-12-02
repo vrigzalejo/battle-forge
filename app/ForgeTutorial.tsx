@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import {
   buildLtxBeatPlan,
   buildPortraitPrompt,
+  buildPoseSheet,
   formatLtxBeatPack,
   type LtxForgeInput,
 } from "@/lib/forge-ltx";
@@ -64,20 +65,12 @@ export function ForgeTutorial({
   return (
     <section className="card guide-card" aria-labelledby="guide-title">
       <div className="cardhead" id="guide-title">
-        04 / HOW TO MAKE THE VIDEO
+        WHERE TO CLICK IN YOUR APP
       </div>
 
       <p className="guide-lead">
-        Pick a tool. Follow the short steps.{" "}
-        {path === "ltx"
-          ? "Copy prompts here, then generate in LTX Desktop on your RTX 5070 (Image to Video → Extend)."
-          : path === "comfy"
-            ? "Copy prompts here, then run Image to Video in ComfyUI on your RTX 5070 (Wan 2.2 · start frame → continue)."
-            : path === "flow"
-              ? "Google Flow: short Veo clips + Scenebuilder, then publish."
-              : path === "grok"
-                ? "Grok Imagine: stills → Video from the face-off → Extend / next beat."
-                : "Kling is strongest for fights. Paste the battle prompt, lock faces if you can, then generate."}
+        The nine steps above are the whole job. This section does not start a new film. Open your app and use it for
+        those same steps: portraits, face-off, then one clip at a time.
       </p>
 
       <div className="guide-tabs" role="tablist" aria-label="Video tool">
@@ -143,29 +136,23 @@ export function ForgeTutorial({
 
           <ol className="guide-steps">
             <li>
-              <h3>Open Kling → Video</h3>
+              <h3>Steps 2–4 · stills</h3>
+              <p>In Kling, generate each portrait, then the face-off. Download all three before you open Video.</p>
+            </li>
+            <li>
+              <h3>Step 6 · clip 1</h3>
               <p>
-                Prefer <strong>Kling 4.0</strong>. Draft at 720p. Final take at 1080p.
+                Open <strong>Video</strong>. Prefer Kling 4.0. Attach the portraits, paste clip 1 from the story film,
+                and set the length to 15 seconds, or the longest that tool offers. Draft at 720p. Keep a 1080p take when the faces match.
               </p>
             </li>
             <li>
-              <h3>Paste the prompt</h3>
-              <p>
-                Click <strong>Copy battle prompt</strong>. Paste into Kling. Set length to match your clip (
-                {battle.duration}).
-              </p>
+              <h3>Step 7 · the rest of the clips</h3>
+              <p>New generation for each next clip. Attach the same portraits. Paste only that clip&apos;s prompt.</p>
             </li>
             <li>
-              <h3>Optional: lock faces</h3>
-              <p>Generate a still of each fighter. Attach those images if Kling supports references.</p>
-            </li>
-            <li>
-              <h3>Generate 2–4 takes</h3>
-              <p>Keep the clearest fight. If a long clip fails, make three short ones and cut them together.</p>
-            </li>
-            <li>
-              <h3>Download</h3>
-              <p>Save the best take. Use the next section to package and publish.</p>
+              <h3>Step 8 · download and cut</h3>
+              <p>Save the takes in clip order, then cut them in your editor. The next section is for posting.</p>
             </li>
           </ol>
 
@@ -193,34 +180,26 @@ export function ForgeTutorial({
 
           <ol className="guide-steps">
             <li>
-              <h3>Open Flow</h3>
+              <h3>Steps 2–4 · stills</h3>
               <p>
-                Chrome or Edge, age 18+. Start a project named after your battle at{" "}
-                <a href="https://flow.google.com/" target="_blank" rel="noreferrer">
-                  flow.google.com
-                </a>
-                .
+                In Chrome or Edge, open a project at flow.google.com. Switch the prompt box to <strong>Image</strong>.
+                Generate the two portraits, then the face-off. Download all three.
               </p>
             </li>
             <li>
-              <h3>Make two face stills</h3>
+              <h3>Step 6 · clip 1</h3>
               <p>
-                Switch to <strong>Image</strong>. One portrait per fighter. Download both.
+                Switch to <strong>Video</strong>. Prefer Veo. Add the portraits as ingredients, paste clip 1, and set the
+                length to 15 seconds, or the longest that tool offers. Use 9:16 or 16:9.
               </p>
             </li>
             <li>
-              <h3>Switch to Video</h3>
-              <p>
-                Prefer <strong>Veo</strong>. About <strong>8 seconds</strong> per clip. 9:16 for Shorts, 16:9 for wide.
-              </p>
+              <h3>Step 7 · the rest of the clips</h3>
+              <p>A new video generation for each next clip. Add the same portraits, then that clip&apos;s prompt.</p>
             </li>
             <li>
-              <h3>Make three short clips</h3>
-              <p>Opening · mid fight · finisher. Add the portraits each time. Reuse clean face frames after clip 1.</p>
-            </li>
-            <li>
-              <h3>Assemble in Scenebuilder</h3>
-              <p>Drop clips in order, trim, download. Then use the next section to publish.</p>
+              <h3>Step 8 · Scenebuilder</h3>
+              <p>Add the downloads in clip order, trim, and download the scene. The next section is for posting.</p>
             </li>
           </ol>
 
@@ -236,34 +215,38 @@ export function ForgeTutorial({
       ) : path === "grok" ? (
         <>
           <p className="ltx-why">
-            One workflow, two apps: <strong>Battle Forge</strong> writes the prompts · <strong>Grok Imagine</strong>{" "}
-            turns them into stills and video. For a <strong>{battle.duration}</strong> fight, start from a face-off
-            still (Image → Video), paste one beat at a time, then <strong>Extend</strong> or continue from a last frame
-            toward ~{ltxPlan.targetSeconds}s.
+            Grok stays consistent when each new clip starts on the previous clip&apos;s last frame, and the same locked
+            stills are attached again as references. A 15-second story clip is two or three generations of about 6
+            seconds. One 15-second pass is where the faces and the place drift.
           </p>
 
           <div className="ltx-consistency">
             <p className="ltx-plan-kicker">Match Grok Imagine</p>
-            <h3>Image stills → Video from first frame</h3>
+            <h3>Last frame in, same stills every time</h3>
             <ol className="ltx-checklist">
               <li>
                 Open{" "}
                 <a href="https://grok.com/imagine" target="_blank" rel="noreferrer">
                   grok.com/imagine
-                </a>{" "}
-                (paid Grok / X plan for Imagine usage).
+                </a>
+                . Make the two portraits and the face-off first.
               </li>
               <li>
-                <strong>Image:</strong> generate a portrait of each fighter (still prompts below), then a combined
-                face-off. Multi-reference edit helps if Imagine offers it.
+                From each portrait, generate three more stills: a face close-up, a three-quarter view, and a full-body
+                action pose. Keep only the ones that match the original face and costume. Copy the pose prompts below.
               </li>
               <li>
-                <strong>Video:</strong> use the face-off as the starting image / first frame. Paste Beat 1 as motion
-                only. Prefer ~6–10s, <strong>9:16</strong> for Shorts.
+                <strong>Every generation:</strong> put the previous clip&apos;s last clear frame in the first-frame
+                slot. Clip 1 uses the face-off there. Attach the portraits, the extra poses, and the face-off in{" "}
+                <strong>reference images</strong>, same order every time.
               </li>
               <li>
-                Continue with <strong>Extend</strong> when available, or start the next beat from a clean last frame.
-                Avoid long text-only video if faces drift.
+                If Imagine shows <strong>keyframes</strong>, pin a start still, a mid-action still, and an end still.
+                The video has to land on those pictures.
+              </li>
+              <li>
+                Set the length to <strong>6 seconds</strong>. Paste one story-film clip. Save the last frame where both
+                faces still match, and feed that frame in as the next first frame. Stitch the pieces in order.
               </li>
             </ol>
             <div className="guide-actions ltx-plan-actions">
@@ -292,6 +275,19 @@ export function ForgeTutorial({
               >
                 <CopyIcon />
                 Copy Fighter Two still prompt
+              </button>
+              <button
+                type="button"
+                className="btn secondary btn-icon"
+                onClick={() =>
+                  void copyText(
+                    "Copied pose stills",
+                    `${buildPoseSheet(battle.name1, battle.look1, battle.style)}\n\n${buildPoseSheet(battle.name2, battle.look2, battle.style)}`,
+                  )
+                }
+              >
+                <CopyIcon />
+                Copy pose stills
               </button>
             </div>
           </div>
@@ -328,8 +324,7 @@ export function ForgeTutorial({
             </div>
 
             <p className="ltx-settings">
-              Grok starting point:{" "}
-              <strong>Imagine Image → face-off → Imagine Video · ~6–10s · 9:16 · Extend / next frame</strong>
+              <strong>6s pieces · last frame becomes the next first frame · same reference stills on every piece</strong>
             </p>
 
             <ol className="ltx-beats">
@@ -339,7 +334,7 @@ export function ForgeTutorial({
                     <strong>
                       Beat {beat.index}/{ltxPlan.beats.length} · {beat.title}
                     </strong>
-                    <span>~6–10s in Grok</span>
+                    <span>6s in Grok</span>
                   </div>
                   <p>{beat.action}</p>
                   <button
@@ -371,11 +366,15 @@ export function ForgeTutorial({
             </li>
             <li>
               <p className="guide-where">Every fight</p>
-              <h3>Stills → Video → continue</h3>
+              <h3>Chain the short pieces</h3>
               <ul className="ltx-checklist">
-                <li>Copy still prompts · make portraits · combine face-off</li>
-                <li>Start Video from that face-off · paste Beat 1 · Generate</li>
-                <li>Extend or last-frame the next beats toward ~{ltxPlan.targetSeconds}s</li>
+                <li>Make the portraits, three matching poses each, and the face-off.</li>
+                <li>Clip 1: face-off as the first frame, all stills as references, 6 seconds, paste story clip 1.</li>
+                <li>
+                  Next piece: that clip&apos;s last good frame becomes the first frame. Attach the same stills again.
+                  If the faces already drifted, discard the frame and start from the face-off.
+                </li>
+                <li>When Imagine offers keyframes, pin a start, a middle, and an end still for that piece.</li>
               </ul>
             </li>
             <li>
@@ -397,8 +396,9 @@ export function ForgeTutorial({
 
           <div className="guide-tips">
             <p>
-              <strong>Consistency tip:</strong> Always start Video from a locked still. Text-only Imagine video drifts
-              more on faces and costumes.
+              <strong>Consistency tip:</strong> The last frame locks the pose, the light, and the place. The portrait set
+              locks who they are. Use both on every piece. The copied prompts already say the face, hair, costume, and
+              silhouette stay exact.
             </p>
             <p>
               <strong>Watermark:</strong> Grok marks Imagine outputs — plan for that in thumbnails and edits.
@@ -411,10 +411,9 @@ export function ForgeTutorial({
       ) : path === "ltx" ? (
         <>
           <p className="ltx-why">
-            One workflow, two apps: <strong>Battle Forge</strong> writes the prompts · <strong>LTX Desktop</strong> on
-            your RTX 5070 turns them into video. For a <strong>{battle.duration}</strong> fight, start with a short
-            Image to Video opener (~{ltxPlan.beatSeconds}s), then use <strong>Extend</strong> to grow it toward ~
-            {ltxPlan.targetSeconds}s.
+            Follow the nine steps above. In LTX Desktop, steps 2–4 are the stills, step 6 is <strong>Image to Video</strong>{" "}
+            from the face-off, and step 7 is <strong>Extend</strong>. The install list and the beat list below are extra
+            help. Use the story-film clips, not the short beats, for the long film.
           </p>
 
           <div className="ltx-consistency">
@@ -704,169 +703,20 @@ export function ForgeTutorial({
       ) : (
         <>
           <p className="ltx-why">
-            One workflow, two apps: <strong>Battle Forge</strong> writes the prompts · <strong>ComfyUI</strong> on your
-            RTX 5070 (12 GB) turns them into video. Use a Wan 2.2 <strong>Image to Video</strong> template, load a
-            face-off as the start frame, paste one beat at a time, then continue from the last frame toward ~
-            {ltxPlan.targetSeconds}s.
+            Portraits are step 2, on <strong>FLUX 3 Image Klein Distilled</strong>. The face-off still is step 4, on{" "}
+            <strong>FLUX 3 Image Klein Distilled: Image Edit</strong>, with both portraits connected. The video clicks are steps 5–7:{" "}
+            <strong>Wan 2.2 14B I2V</strong>, the face-off in <strong>Load Image</strong> for clip 1, then each later
+            clip from the last clear frame.
           </p>
 
           <div className="ltx-consistency">
-            <p className="ltx-plan-kicker">Match ComfyUI templates</p>
-            <h3>Image to Video → then continue from last frame</h3>
-            <ol className="ltx-checklist">
-              <li>
-                <strong>Lock looks</strong> with the still prompts below. Combine both fighters into one face-off image.
-              </li>
-              <li>
-                In ComfyUI: <strong>Workflow → Browse Templates → Video</strong> · search{" "}
-                <strong>image to video</strong>. On 12 GB start with <strong>Wan 2.2 TI2V 5B</strong> (lighter). Step up
-                to <strong>Wan 2.2 14B I2V</strong> (fp8) only if VRAM allows at a lower size.
-              </li>
-              <li>
-                Connect / upload the face-off into <strong>start_image</strong> (Load Image → Wan Image to Video node).
-                Paste Beat 1 as the motion prompt. First clips ~4–5s (e.g. 81–121 frames @ 16–24 fps).
-              </li>
-              <li>
-                For Beat 2+: save a clean last frame from the previous clip and use it as the next{" "}
-                <strong>start_image</strong> (Comfy’s version of Extend). Optional: First-Last Frame templates if you
-                want a planned end pose.
-              </li>
-              <li>
-                Prefer 9:16 (~704×1280) for Shorts or 16:9 (~1280×704). Drop resolution before length if you hit VRAM
-                limits.
-              </li>
-            </ol>
-            <div className="guide-actions ltx-plan-actions">
-              <button
-                type="button"
-                className="btn secondary btn-icon"
-                onClick={() =>
-                  void copyText(
-                    "Copied Fighter One portrait prompt",
-                    buildPortraitPrompt(battle.name1, battle.look1, battle.style),
-                  )
-                }
-              >
-                <CopyIcon />
-                Copy Fighter One still prompt
-              </button>
-              <button
-                type="button"
-                className="btn secondary btn-icon"
-                onClick={() =>
-                  void copyText(
-                    "Copied Fighter Two portrait prompt",
-                    buildPortraitPrompt(battle.name2, battle.look2, battle.style),
-                  )
-                }
-              >
-                <CopyIcon />
-                Copy Fighter Two still prompt
-              </button>
-            </div>
-          </div>
-
-          <div className="ltx-plan">
-            <div className="ltx-plan-head">
-              <div>
-                <p className="ltx-plan-kicker">Step A · Copy from Battle Forge</p>
-                <h3>These {ltxPlan.beats.length} beat prompts</h3>
-                <p className="note">
-                  Same beat pack as LTX. Do <strong>not</strong> paste the long section 02 prompt into ComfyUI — one
-                  beat per run. In Comfy, aim ~5s per clip even if a beat lists ~{ltxPlan.beatSeconds}s; stitch / continue
-                  to reach ~{ltxPlan.targetSeconds}s.
-                </p>
-              </div>
-            </div>
-
-            <div className="guide-actions ltx-plan-actions">
-              <button
-                type="button"
-                className="btn primary btn-icon"
-                onClick={() => void copyText("Copied all local beats", formatLtxBeatPack(ltxPlan))}
-              >
-                <CopyIcon />
-                Copy all beats
-              </button>
-              <button type="button" className="btn secondary btn-icon" onClick={downloadBeatPack}>
-                <DownloadIcon />
-                Download .txt
-              </button>
-            </div>
-
+            <p className="ltx-plan-kicker">RTX 5070 · 12 GB</p>
+            <h3>Same settings on every clip</h3>
             <p className="ltx-settings">
-              Comfy starting point:{" "}
-              <strong>
-                Wan 2.2 I2V · face-off start_image · ~5s / run · 9:16 or 16:9 · continue via last frame
-              </strong>
+              Wan 2.2 14B I2V · fp8 high-noise + fp8 low-noise · 4-step LightX2V on · CFG 1 · 832×480 or 480×832 · 81
+              frames
             </p>
-
-            <ol className="ltx-beats">
-              {ltxPlan.beats.map((beat) => (
-                <li key={beat.index} className="ltx-beat">
-                  <div className="ltx-beat-top">
-                    <strong>
-                      Beat {beat.index}/{ltxPlan.beats.length} · {beat.title}
-                    </strong>
-                    <span>~5s in Comfy</span>
-                  </div>
-                  <p>{beat.action}</p>
-                  <button
-                    type="button"
-                    className="btn secondary btn-icon"
-                    onClick={() => void copyText(`Copied beat ${beat.index}`, beat.prompt)}
-                  >
-                    <CopyIcon />
-                    Copy beat {beat.index}
-                  </button>
-                </li>
-              ))}
-            </ol>
           </div>
-
-          <ol className="guide-steps">
-            <li>
-              <p className="guide-where">Once</p>
-              <h3>Install ComfyUI on the RTX 5070 PC</h3>
-              <ul className="ltx-checklist">
-                <li>
-                  Install{" "}
-                  <a href="https://github.com/comfyanonymous/ComfyUI" target="_blank" rel="noreferrer">
-                    ComfyUI
-                  </a>{" "}
-                  (Windows portable or desktop build is fine)
-                </li>
-                <li>
-                  Open <strong>Workflow → Browse Templates → Video</strong> and load an Image to Video graph
-                </li>
-                <li>Let Comfy download missing Wan 2.2 models (or place them in the folders it lists)</li>
-                <li>
-                  Read the official Wan guide:{" "}
-                  <a href="https://docs.comfy.org/tutorials/video/wan/wan2_2" target="_blank" rel="noreferrer">
-                    docs.comfy.org · Wan 2.2
-                  </a>
-                </li>
-              </ul>
-            </li>
-            <li>
-              <p className="guide-where">Every fight</p>
-              <h3>Copy prompts → run in Comfy</h3>
-              <ul className="ltx-checklist">
-                <li>Copy beats or download the .txt above</li>
-                <li>Stills → combined face-off → Load Image / start_image</li>
-                <li>Paste Beat 1 · short length · Queue Prompt</li>
-                <li>Export last frame → next start_image · paste next beat · repeat</li>
-              </ul>
-            </li>
-            <li>
-              <p className="guide-where">Finish</p>
-              <h3>Stitch and cut</h3>
-              <ul className="ltx-checklist">
-                <li>Join clips in beat order · export ~{ltxPlan.targetSeconds}s</li>
-                <li>Use the next section for Shorts packaging</li>
-              </ul>
-            </li>
-          </ol>
 
           <div className="guide-actions">
             <a
@@ -885,18 +735,17 @@ export function ForgeTutorial({
               rel="noreferrer"
             >
               <ExternalLinkIcon />
-              Wan 2.2 docs
+              Wan 2.2 14B I2V docs
             </a>
           </div>
 
           <div className="guide-tips">
             <p>
-              <strong>Consistency tip:</strong> Always I2V from a locked start frame. Text-only video drifts faces.
-              Continuing from the previous last frame is how you “Extend” in ComfyUI.
+              <strong>Why this workflow:</strong> image-to-video keeps the face-off as frame one. Text-only video redraws
+              the fighters. The 14B pair is the sharp one that still runs on 12 GB at 480p.
             </p>
             <p>
-              <strong>VRAM tip:</strong> On a 12 GB 5070, shrink resolution before you add frames. 5B TI2V is the safe
-              default; 14B needs fp8 and smaller latents.
+              <strong>Prompt:</strong> paste one story-film clip. Leave the long prompt in section 02 out of ComfyUI.
             </p>
             <p>
               <strong>Always:</strong> original characters only — no franchise fighters or logoed costumes.

@@ -21,7 +21,18 @@ export type ForgeDraft = {
   duration: string;
   tone: string;
   ending: string;
+  filmMinutes: 2 | 5 | 10;
+  premise: string;
+  bond: string;
+  want1: string;
+  want2: string;
+  turn: string;
+  lastLine: string;
 };
+
+function filmMinutesOf(value: unknown): 2 | 5 | 10 {
+  return value === 5 || value === 10 ? value : 2;
+}
 
 function readCharacter(raw: string | null): PendingCharacterLoad | null {
   if (!raw) return null;
@@ -132,6 +143,13 @@ export function readForgeDraft(): ForgeDraft | null {
       duration: parsed.duration,
       tone: parsed.tone,
       ending: parsed.ending,
+      filmMinutes: filmMinutesOf(parsed.filmMinutes),
+      premise: typeof parsed.premise === "string" ? parsed.premise : "",
+      bond: typeof parsed.bond === "string" ? parsed.bond : "",
+      want1: typeof parsed.want1 === "string" ? parsed.want1 : "",
+      want2: typeof parsed.want2 === "string" ? parsed.want2 : "",
+      turn: typeof parsed.turn === "string" ? parsed.turn : "",
+      lastLine: typeof parsed.lastLine === "string" ? parsed.lastLine : "",
     };
   } catch {
     return null;
